@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日英语精读</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f6f7f9; color: #1c2333; line-height: 1.6; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 60px; }
+  header { padding: 18px 0 6px; }
+  h1 { font-size: 26px; letter-spacing: .5px; }
+  .sub { color: #6b7280; font-size: 14px; margin-top: 4px; }
+  .card { background: #fff; border-radius: 16px; padding: 20px; margin-top: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .day-tag { display: inline-block; background: #e8efff; color: #2456c8; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  h2 { font-size: 24px; margin-top: 10px; line-height: 1.35; }
+  .title-cn { color: #6b7280; font-size: 15px; margin-top: 2px; }
+  .level { color: #9aa3b2; font-size: 13px; margin-top: 6px; }
+  .toolbar { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  button { font: inherit; cursor: pointer; border: none; border-radius: 10px; padding: 10px 16px; font-size: 15px; }
+  .btn-main { background: #2456c8; color: #fff; font-weight: 600; }
+  .btn-soft { background: #eef1f6; color: #1c2333; }
+  button:active { opacity: .8; }
+  .hint { color: #9aa3b2; font-size: 13px; margin-top: 14px; }
+  .sentence { padding: 14px 4px; border-bottom: 1px solid #eef1f6; cursor: pointer; }
+  .sentence:last-child { border-bottom: none; }
+  .sentence .en { font-size: 19px; line-height: 1.55; }
+  .sentence .num { color: #b6bfce; font-size: 13px; margin-right: 8px; font-weight: 600; }
+  .sentence .detail { display: none; margin-top: 8px; }
+  .sentence.open .detail { display: block; }
+  .sentence .cn { color: #374151; font-size: 16px; }
+  .sentence .note { color: #2456c8; font-size: 14px; background: #f2f6ff; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+  .sentence .speak { margin-top: 10px; padding: 6px 12px; font-size: 14px; background: #eef1f6; border-radius: 8px; }
+  h3 { font-size: 18px; margin-bottom: 12px; }
+  .word { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid #eef1f6; }
+  .word:last-child { border-bottom: none; }
+  .word .w { font-size: 17px; font-weight: 600; }
+  .word .cn { color: #374151; font-size: 15px; }
+  .word .eg { color: #9aa3b2; font-size: 13px; }
+  .word .add { flex: none; padding: 6px 12px; font-size: 14px; background: #eef1f6; border-radius: 8px; }
+  .word .add.saved { background: #e3f6e9; color: #1a7f43; }
+  .quiz-q { padding: 12px 4px; border-bottom: 1px solid #eef1f6; }
+  .quiz-q:last-child { border-bottom: none; }
+  .quiz-q .q { font-size: 17px; }
+  .quiz-q .opts { display: flex; gap: 8px; margin-top: 10px; }
+  .quiz-q .opts button { background: #eef1f6; padding: 8px 18px; font-size: 16px; }
+  .quiz-q .opts button.right { background: #1a7f43; color: #fff; }
+  .quiz-q .opts button.wrong { background: #d64545; color: #fff; }
+  .quiz-q .why { display: none; color: #374151; font-size: 14px; margin-top: 8px; }
+  .quiz-q.done .why { display: block; }
+  select { font: inherit; font-size: 15px; padding: 9px 12px; border-radius: 10px; border: 1px solid #d8dee9; background: #fff; width: 100%; }
+  .book-item { display: flex; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid #eef1f6; font-size: 16px; }
+  .book-item:last-child { border-bottom: none; }
+  .empty { color: #9aa3b2; font-size: 15px; }
+  footer { text-align: center; color: #b6bfce; font-size: 13px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>每日英语精读</h1>
+    <div class="sub">一天一篇，点句子看翻译和讲解，慢慢来。</div>
+  </header>
+
+  <div class="card">
+    <select id="picker" aria-label="选择课程"></select>
+  </div>
+
+  <div class="card">
+    <span class="day-tag" id="dayTag"></span>
+    <h2 id="title"></h2>
+    <div class="title-cn" id="titleCn"></div>
+    <div class="level" id="level"></div>
+    <div class="toolbar">
+      <button class="btn-main" id="playAll">▶ 全文慢速朗读</button>
+      <button class="btn-soft" id="stopAll">停止</button>
+    </div>
+    <div class="hint">点任意一句，展开中文翻译和语法讲解。</div>
+    <div id="sentences"></div>
+  </div>
+
+  <div class="card">
+    <h3>本课生词</h3>
+    <div id="words"></div>
+  </div>
+
+  <div class="card">
+    <h3>小测验</h3>
+    <div id="quiz"></div>
+  </div>
+
+  <div class="card">
+    <h3>我的生词本</h3>
+    <div id="wordbook"></div>
+  </div>
+
+  <footer>Built with Muse · 每天更新一篇</footer>
+</div>
+
+<script src="lessons.js"></script>
+<script>
+(function () {
+  var lessons = window.LESSONS || [];
+  var picker = document.getElementById('picker');
+  var current = lessons[0];
+
+  lessons.forEach(function (l, i) {
+    var opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = 'Day ' + l.day + ' · ' + l.id + ' · ' + l.title;
+    picker.appendChild(opt);
+  });
+  picker.addEventListener('change', function () { render(lessons[Number(picker.value)]); });
+
+  function speak(text, rate) {
+    if (!('speechSynthesis' in window)) { alert('这个浏览器不支持朗读，换 Safari 或 Chrome 试试。'); return; }
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = rate || 0.78;
+    window.speechSynthesis.speak(u);
+  }
+  document.getElementById('stopAll').addEventListener('click', function () {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  });
+  document.getElementById('playAll').addEventListener('click', function () {
+    if (!current) return;
+    speak(current.sentences.map(function (s) { return s.en; }).join(' '), 0.78);
+  });
+
+  function book() {
+    try { return JSON.parse(localStorage.getItem('wordbook') || '[]'); } catch (e) { return []; }
+  }
+  function saveBook(b) { localStorage.setItem('wordbook', JSON.stringify(b)); renderBook(); }
+  function renderBook() {
+    var b = book();
+    var box = document.getElementById('wordbook');
+    if (!b.length) { box.innerHTML = '<div class="empty">还没有生词，在上面点「加入」就会存到这里。</div>'; return; }
+    box.innerHTML = '';
+    b.forEach(function (item) {
+      var row = document.createElement('div');
+      row.className = 'book-item';
+      var left = document.createElement('span');
+      left.textContent = item.w;
+      var right = document.createElement('span');
+      right.textContent = item.cn;
+      right.style.color = '#6b7280';
+      row.appendChild(left); row.appendChild(right);
+      box.appendChild(row);
+    });
+  }
+
+  function render(lesson) {
+    current = lesson;
+    if (!lesson) return;
+    document.getElementById('dayTag').textContent = 'Day ' + lesson.day + ' · ' + lesson.id;
+    document.getElementById('title').textContent = lesson.title;
+    document.getElementById('titleCn').textContent = lesson.titleCn;
+    document.getElementById('level').textContent = lesson.level;
+
+    var sBox = document.getElementById('sentences');
+    sBox.innerHTML = '';
+    lesson.sentences.forEach(function (s, i) {
+      var div = document.createElement('div');
+      div.className = 'sentence';
+      div.innerHTML = '<div class="en"><span class="num">' + (i + 1) + '</span></div>' +
+        '<div class="detail"><div class="cn"></div><div class="note"></div>' +
+        '<button class="speak" type="button">🔊 慢速读这句</button></div>';
+      div.querySelector('.en').appendChild(document.createTextNode(s.en));
+      div.querySelector('.cn').textContent = s.cn;
+      div.querySelector('.note').textContent = s.note;
+      div.addEventListener('click', function () { div.classList.toggle('open'); });
+      div.querySelector('.speak').addEventListener('click', function (ev) {
+        ev.stopPropagation(); speak(s.en, 0.72);
+      });
+      sBox.appendChild(div);
+    });
+
+    var wBox = document.getElementById('words');
+    wBox.innerHTML = '';
+    var saved = {};
+    book().forEach(function (item) { saved[item.w] = true; });
+    lesson.words.forEach(function (item) {
+      var row = document.createElement('div');
+      row.className = 'word';
+      row.innerHTML = '<div><div class="w"></div><div class="cn"></div><div class="eg"></div></div>';
+      row.querySelector('.w').textContent = item.w;
+      row.querySelector('.cn').textContent = item.cn;
+      row.querySelector('.eg').textContent = item.eg;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'add' + (saved[item.w] ? ' saved' : '');
+      btn.textContent = saved[item.w] ? '已加入' : '加入生词本';
+      btn.addEventListener('click', function () {
+        var b = book();
+        if (!b.some(function (x) { return x.w === item.w; })) {
+          b.push({ w: item.w, cn: item.cn });
+          saveBook(b);
+        }
+        btn.className = 'add saved';
+        btn.textContent = '已加入';
+      });
+      row.appendChild(btn);
+      wBox.appendChild(row);
+    });
+
+    var qBox = document.getElementById('quiz');
+    qBox.innerHTML = '';
+    lesson.quiz.forEach(function (item) {
+      var div = document.createElement('div');
+      div.className = 'quiz-q';
+      var q = document.createElement('div');
+      q.className = 'q';
+      q.textContent = item.q;
+      div.appendChild(q);
+      var opts = document.createElement('div');
+      opts.className = 'opts';
+      item.options.forEach(function (op) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = op;
+        btn.addEventListener('click', function () {
+          if (div.classList.contains('done')) return;
+          div.classList.add('done');
+          btn.className = op === item.answer ? 'right' : 'wrong';
+          if (op !== item.answer) {
+            Array.prototype.forEach.call(opts.children, function (b) {
+              if (b.textContent === item.answer) b.className = 'right';
+            });
+          }
+        });
+        opts.appendChild(btn);
+      });
+      div.appendChild(opts);
+      var why = document.createElement('div');
+      why.className = 'why';
+      why.textContent = item.why;
+      div.appendChild(why);
+      qBox.appendChild(div);
+    });
+  }
+
+  render(current);
+  renderBook();
+})();
+</script>
+</body>
+</html>

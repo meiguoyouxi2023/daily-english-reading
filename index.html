@@ -75,6 +75,10 @@
       <button class="btn-main" id="playAll">▶ 全文慢速朗读</button>
       <button class="btn-soft" id="stopAll">停止</button>
     </div>
+    <div style="margin-top:12px">
+      <label for="voicePicker" style="font-size:14px;color:#6b7280">朗读声音</label>
+      <select id="voicePicker" style="margin-top:6px"></select>
+    </div>
     <div class="hint">点任意一句，展开中文翻译和语法讲解。</div>
     <div id="sentences"></div>
   </div>
@@ -112,12 +116,51 @@
   });
   picker.addEventListener('change', function () { render(lessons[Number(picker.value)]); });
 
+  var voicePicker = document.getElementById('voicePicker');
+  function loadVoices() {
+    if (!('speechSynthesis' in window)) return;
+    var voices = window.speechSynthesis.getVoices().filter(function (v) {
+      return v.lang && v.lang.toLowerCase().indexOf('en') === 0;
+    });
+    if (!voices.length) return;
+    var saved = localStorage.getItem('voiceName');
+    voicePicker.innerHTML = '';
+    voices.forEach(function (v) {
+      var opt = document.createElement('option');
+      opt.value = v.name;
+      opt.textContent = v.name + ' (' + v.lang + ')';
+      voicePicker.appendChild(opt);
+    });
+    var pick = null;
+    if (saved) pick = voices.filter(function (v) { return v.name === saved; })[0];
+    if (!pick) {
+      var prefer = ['Samantha', 'Aria', 'Jenny', 'Zira', 'Google US English', 'Karen', 'Moira', 'Tessa'];
+      for (var i = 0; i < prefer.length && !pick; i++) {
+        pick = voices.filter(function (v) { return v.name.indexOf(prefer[i]) !== -1; })[0];
+      }
+    }
+    if (!pick) pick = voices.filter(function (v) { return v.lang === 'en-US'; })[0] || voices[0];
+    voicePicker.value = pick.name;
+  }
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+  voicePicker.addEventListener('change', function () {
+    localStorage.setItem('voiceName', voicePicker.value);
+    speak('Hello, welcome to our factory.', 0.85);
+  });
+
   function speak(text, rate) {
     if (!('speechSynthesis' in window)) { alert('这个浏览器不支持朗读，换 Safari 或 Chrome 试试。'); return; }
     window.speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US';
     u.rate = rate || 0.78;
+    var chosen = window.speechSynthesis.getVoices().filter(function (v) {
+      return v.name === voicePicker.value;
+    })[0];
+    if (chosen) { u.voice = chosen; u.lang = chosen.lang; }
     window.speechSynthesis.speak(u);
   }
   document.getElementById('stopAll').addEventListener('click', function () {

@@ -1,36 +1,36 @@
-// 每日英语精读 — 课程数据。最新的一篇放在最前面。
+// 每日英语精读 — 课程数据。最新的一篇放在最前面。Day N 对齐《新概念英语》第二册 Lesson N 的语法重点，短文为原创工作场景。
 window.LESSONS = [
   {
     id: "2026-12-15",
     day: 1,
-    title: "Welcome to Our Factory",
-    titleCn: "欢迎来到我们工厂",
-    level: "B1 · 工作场景：接待客户",
+    title: "A Customer Visited Us",
+    titleCn: "客户来参观工厂",
+    level: "新概念2 Lesson 1 · 一般过去时 · 工作场景：客户参观",
     sentences: [
-      { en: "Welcome to our factory in Jiangsu.", cn: "欢迎来到我们位于江苏的工厂。", note: "in Jiangsu：在一个范围里面，用 in。" },
-      { en: "We design and build custom automation equipment.", cn: "我们设计和制造非标自动化设备。", note: "custom = 定制的、非标的；equipment 是不可数名词，不加 s。" },
-      { en: "Our equipment is used to assemble control arms and steering tie rods.", cn: "我们的设备用于装配控制臂和转向拉杆。", note: "be used to do = 被用来做某事；assemble = 装配。" },
-      { en: "It also press-fits bushings on the production line.", cn: "它还在产线上压装衬套。", note: "on the production line：在产线上，表面/线上用 on；press-fit = 压装。" },
-      { en: "About five hundred people work in our company.", cn: "我们公司大约有五百人。", note: "in our company：在公司这个范围里，用 in；about = 大约。" },
-      { en: "Quality is very important to us.", cn: "质量对我们非常重要。", note: "important to somebody = 对某人重要。" },
-      { en: "We check every machine before delivery.", cn: "我们在交付前检查每一台机器。", note: "before delivery = 交付前；delivery time = 交期，谈客户时常用。" },
-      { en: "If you have any questions, please feel free to ask me.", cn: "如果您有任何问题，请随时问我。", note: "feel free to do = 随时做、不用客气，接待客户的礼貌说法。" },
-      { en: "We hope to work with you for a long time.", cn: "我们希望与您长期合作。", note: "work with somebody = 与某人合作；for a long time = 长时间。" }
+      { en: "Yesterday, a customer from Germany visited our factory.", cn: "昨天，一位来自德国的客户参观了我们工厂。", note: "visited 是一般过去时，yesterday（昨天）是过去时的标志词。" },
+      { en: "I met him at the gate at nine o'clock.", cn: "我九点在工厂门口接他。", note: "meet 的过去式是 met（不规则，要背）；几点钟用 at。" },
+      { en: "He looked at our equipment on the production line.", cn: "他看了我们产线上的设备。", note: "look at = 看；on the production line = 在产线上。" },
+      { en: "He asked many questions about quality and delivery time.", cn: "他问了很多关于质量和交期的问题。", note: "ask questions about = 问关于……的问题；delivery time = 交期。" },
+      { en: "I showed him how we assemble control arms.", cn: "我给他演示了我们如何装配控制臂。", note: "show somebody how = 给某人演示如何做；show 的过去式是 showed。" },
+      { en: "He was very interested in our custom equipment.", cn: "他对我们的非标设备很感兴趣。", note: "be interested in = 对……感兴趣，介词用 in；was 是 be 的过去式。" },
+      { en: "We talked about the price for about an hour.", cn: "我们谈了大约一个小时的价格。", note: "talk about = 谈论；for about an hour = 大约一个小时（持续时间用 for）。" },
+      { en: "In the end, he said, \"Your equipment looks great.\"", cn: "最后，他说：“你们的设备看起来很棒。”", note: "say 的过去式是 said；look great = 看起来很棒。" },
+      { en: "I was happy, but I knew the real work started after his visit.", cn: "我很高兴，但我知道，真正的工作在他参观之后才开始。", note: "know 的过去式是 knew；after his visit = 在他参观之后。" }
     ],
     words: [
-      { w: "custom", cn: "定制的、非标的", eg: "custom automation equipment 非标自动化设备" },
-      { w: "automation", cn: "自动化", eg: "automation industry 自动化行业" },
-      { w: "equipment", cn: "设备（不可数，不加 s）", eg: "our equipment 我们的设备" },
-      { w: "assemble", cn: "装配、组装", eg: "assemble control arms 装配控制臂" },
-      { w: "production line", cn: "生产线、产线", eg: "on the production line 在产线上" },
-      { w: "quality", cn: "质量", eg: "quality is important 质量很重要" },
-      { w: "delivery", cn: "交付；delivery time = 交期", eg: "before delivery 交付前" },
-      { w: "press-fit", cn: "压装", eg: "press-fit bushings 压装衬套" }
+      { w: "visit", cn: "参观、拜访（过去式 visited）", eg: "visit our factory 参观我们工厂" },
+      { w: "customer", cn: "客户", eg: "a customer from Germany 一位德国客户" },
+      { w: "gate", cn: "大门、门口", eg: "at the gate 在门口" },
+      { w: "interested", cn: "感兴趣的（be interested in）", eg: "interested in our equipment 对我们的设备感兴趣" },
+      { w: "price", cn: "价格", eg: "talk about the price 谈价格" },
+      { w: "in the end", cn: "最后、最终", eg: "In the end, he said yes. 最后他同意了。" },
+      { w: "show", cn: "演示、展示（过去式 showed）", eg: "show him how we work 给他演示我们怎么工作" },
+      { w: "delivery time", cn: "交期", eg: "questions about delivery time 关于交期的问题" }
     ],
     quiz: [
-      { q: "Our company is ___ Jiangsu.", options: ["in", "on", "at"], answer: "in", why: "江苏是一个范围，用 in。" },
-      { q: "The equipment is ___ the production line.", options: ["in", "on", "at"], answer: "on", why: "在产线上，表面/线上用 on。" },
-      { q: "The meeting starts ___ nine o'clock.", options: ["in", "on", "at"], answer: "at", why: "几点钟是一个时间点，用 at。" }
+      { q: "Yesterday, the customer ___ our factory.", options: ["visit", "visited", "visits"], answer: "visited", why: "yesterday 是过去，动词用过去式 visited。" },
+      { q: "I ___ him at the gate at nine o'clock.", options: ["meet", "met", "meets"], answer: "met", why: "meet 的过去式是 met，不规则变化。" },
+      { q: "He was interested ___ our equipment.", options: ["in", "on", "at"], answer: "in", why: "be interested in 是固定搭配，介词用 in。" }
     ]
   }
 ];

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新年运势签</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: linear-gradient(180deg, #8f1616, #b91f1f 55%, #8f1616); color: #fff7e6; min-height: 100vh; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 28px 18px 60px; text-align: center; }
+  h1 { font-size: 34px; letter-spacing: 4px; color: #ffd97a; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+  .sub { margin-top: 8px; color: #ffe9bb; font-size: 15px; }
+  .lantern { font-size: 15px; letter-spacing: 10px; color: #ffb84d; margin-bottom: 10px; }
+  input { width: 100%; max-width: 320px; font: inherit; font-size: 17px; text-align: center; padding: 12px; border-radius: 12px; border: 2px solid #ffd97a; background: rgba(255,255,255,.95); color: #7a1212; margin-top: 22px; outline: none; }
+  .tube { font-size: 92px; margin: 26px auto 6px; line-height: 1; display: inline-block; }
+  .tube.shaking { animation: shake .12s infinite; }
+  @keyframes shake { 0%{transform:rotate(-4deg)} 50%{transform:rotate(4deg) translateY(-4px)} 100%{transform:rotate(-4deg)} }
+  button { font: inherit; cursor: pointer; border: none; border-radius: 999px; padding: 14px 38px; font-size: 18px; font-weight: 700; }
+  .btn-draw { background: linear-gradient(180deg, #ffe08a, #ffb84d); color: #7a1212; box-shadow: 0 6px 18px rgba(0,0,0,.3); margin-top: 16px; }
+  .btn-draw:active { transform: scale(.97); }
+  .card { display: none; background: #fff8ea; color: #5c1a1a; border-radius: 20px; padding: 26px 22px; margin-top: 26px; box-shadow: 0 10px 30px rgba(0,0,0,.35); border: 3px solid #e8b64c; }
+  .card.show { display: block; animation: pop .35s ease; }
+  @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .grade { display: inline-block; background: #b91f1f; color: #ffd97a; font-weight: 700; padding: 4px 16px; border-radius: 999px; letter-spacing: 2px; }
+  .keyword { font-size: 52px; font-weight: 800; letter-spacing: 8px; color: #b91f1f; margin: 14px 0 4px; }
+  .poem { font-size: 18px; line-height: 1.9; color: #7a3b12; margin-top: 10px; white-space: pre-line; }
+  .explain { text-align: left; margin-top: 16px; font-size: 15px; line-height: 1.8; }
+  .explain b { color: #b91f1f; }
+  .lucky { display: flex; justify-content: space-around; margin-top: 16px; background: #fdf0d3; border-radius: 12px; padding: 12px 6px; font-size: 14px; }
+  .lucky div b { display: block; font-size: 17px; color: #b91f1f; margin-top: 2px; }
+  .actions { display: none; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+  .actions.show { display: flex; }
+  .btn-soft { background: rgba(255,255,255,.16); color: #ffe9bb; border: 1.5px solid #ffd97a; padding: 12px 26px; font-size: 16px; }
+  footer { margin-top: 34px; color: rgba(255,233,187,.65); font-size: 13px; }
+  canvas { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lantern">🏮 🏮 🏮</div>
+  <h1>新年运势签</h1>
+  <div class="sub">写下你的名字，抽一支属于你的新年签</div>
+
+  <input id="name" type="text" placeholder="你的名字（可不填）" maxlength="12">
+  <div><span class="tube" id="tube">🧧</span></div>
+  <button class="btn-draw" id="draw">摇一摇 · 抽签</button>
+
+  <div class="card" id="card">
+    <span class="grade" id="grade"></span>
+    <div class="keyword" id="keyword"></div>
+    <div id="who" style="color:#9a6a2f;font-size:14px"></div>
+    <div class="poem" id="poem"></div>
+    <div class="explain" id="explain"></div>
+    <div class="lucky">
+      <div>幸运色<b id="luckyColor"></b></div>
+      <div>幸运数字<b id="luckyNum"></b></div>
+      <div>宜<b id="good"></b></div>
+      <div>忌<b id="bad"></b></div>
+    </div>
+  </div>
+
+  <div class="actions" id="actions">
+    <button class="btn-soft" id="poster">保存海报图</button>
+    <button class="btn-soft" id="copy">复制祝福语</button>
+    <button class="btn-soft" id="again">再抽一支</button>
+  </div>
+
+  <footer>新年快乐 · 万事顺意</footer>
+</div>
+<canvas id="cv" width="750" height="1180"></canvas>
+
+<script>
+var FORTUNES = [
+  { grade:"上上签", keyword:"稳进", poem:"春风得意马蹄疾\n一步一个脚印实\n莫愁前路无知己\n稳扎稳打自有时", career:"事业稳步上升，适合把手头项目做深做透，贵人就在身边。", money:"财运平稳向好，适合储蓄和长期投入，忌冲动消费。", health:"身体状态不错，保持作息，多走动。", color:"中国红", good:"坚持", bad:"急躁" },
+  { grade:"上上签", keyword:"破局", poem:"山重水复疑无路\n柳暗花明又一村\n敢向难处下功夫\n新局自在转弯处", career:"今年适合突破瓶颈，换个思路或赛道，机会藏在变化里。", money:"有意外之财的可能，新尝试带来新收入。", health:"注意劳逸结合，别硬扛。", color:"金色", good:"尝试", bad:"犹豫" },
+  { grade:"上签", keyword:"收获", poem:"春种一粒粟\n秋收万颗子\n去年埋下的种子\n今年陆续结果实", career:"之前的努力开始兑现，项目、客户、口碑都有回音。", money:"收入有增长，适合把成果落袋为安。", health:"胃口和睡眠都好，别暴饮暴食。", color:"橙色", good:"复盘", bad:"贪多" },
+  { grade:"上签", keyword:"贵人", poem:"出门遇贵人\n开口有回音\n真诚待人处\n处处是春风", career:"今年人缘极好，主动联系老朋友、老客户，有惊喜。", money:"合作生财，适合与人合伙或互相介绍。", health:"心情舒畅，适合多社交多运动。", color:"粉色", good:"联络", bad:"独处太久" },
+  { grade:"上上签", keyword:"腾飞", poem:"大鹏一日同风起\n扶摇直上九万里\n厚积薄发正当时\n莫负青春好年纪", career:"事业有跃升机会，敢接大活、敢站台前，舞台在等你。", money:"财运旺，收入结构升级。", health:"精力充沛，注意别透支。", color:"紫色", good:"争取", bad:"低调过头" },
+  { grade:"中上签", keyword:"蓄力", poem:"潜龙勿用待时机\n磨刀不误砍柴工\n今年多学一门艺\n来年自有大不同", career:"适合学习充电、考证、学新技能，蓄力是为了跳得更高。", money:"支出在学习上最划算，忌乱投资。", health:"久坐伤身，定时起身活动。", color:"青色", good:"学习", bad:"比较" },
+  { grade:"上签", keyword:"顺遂", poem:"心想事成皆顺遂\n出入平安福满门\n小事不顺莫挂心\n大事自有好安排", career:"工作顺风顺水，流程理顺了，效率自然高。", money:"正财稳定，小财不断。", health:"平安健康，适合全家出游。", color:"绿色", good:"出行", bad:"熬夜" },
+  { grade:"上上签", keyword:"开花", poem:"忽如一夜春风来\n千树万树梨花开\n你种的花开了\n香气自会引蝶来", career:"副业或新项目有起色，坚持更新、坚持输出，被看见是迟早的事。", money:"新渠道带来收入，适合小步快跑试错。", health:"状态在线，保持热爱。", color:"玫红", good:"输出", bad:"三分钟热度" },
+  { grade:"中上签", keyword:"守心", poem:"任尔东西南北风\n咬定青山不放松\n外界喧嚣皆是客\n守住本心最从容", career:"别被杂音带偏，守住自己的节奏和主线。", money:"守财为上，忌跟风投资。", health:"少刷手机，多陪家人。", color:"米白", good:"专注", bad:"跟风" },
+  { grade:"上签", keyword:"转机", poem:"否极泰来终有时\n乌云散去见晴空\n去年难处今年解\n轻舟已过万重山", career:"困扰你的事会出现转机，主动沟通比等待更有效。", money:"旧账有回收希望，财务压力减轻。", health:"旧毛病好转，适合体检调理。", color:"天蓝", good:"沟通", bad:"拖延" },
+  { grade:"上上签", keyword:"登高", poem:"会当凌绝顶\n一览众山小\n站得高看得远\n格局打开天地宽", career:"适合定大目标、做长规划，眼光放远，机会就大。", money:"适合布局长期资产。", health:"多登高望远，心胸开阔。", color:"深蓝", good:"规划", bad:"短视" },
+  { grade:"上签", keyword:"团圆", poem:"月圆人团圆\n家和万事兴\n灯火可亲处\n便是好光景", career:"家庭支持是你最大的底气，工作生活平衡得好。", money:"家庭财运佳，适合置办大件。", health:"全家健康，多陪老人孩子。", color:"暖黄", good:"陪伴", bad:"冷战" },
+  { grade:"中上签", keyword:"精进", poem:"工欲善其事\n必先利其器\n日日有精进\n年年有惊喜", career:"把基本功练扎实，专业能力是今年最硬的通货。", money:"靠本事赚钱，稳。", health:"注意颈椎和眼睛。", color:"墨绿", good:"练习", bad:"眼高手低" },
+  { grade:"上签", keyword:"远行", poem:"读万卷书行万里路\n远方有风也有光\n走出去看看世界\n回来眼界不一样", career:"出差、考察、见客户的机会多，远方有订单也有灵感。", money:"出行生财，适合开拓新市场。", health:"旅途注意休息和饮食。", color:"湖蓝", good:"远行", bad:"宅太久" },
+  { grade:"上上签", keyword:"心想事成", poem:"心之所向素履以往\n生如逆旅一苇以航\n你许的愿望\n正在路上", career:"目标清晰，执行力强，今年适合把愿望清单一项项打勾。", money:"愿望与收入同步增长。", health:"心态好，身体自然好。", color:"彩虹色", good:"许愿并行动", bad:"空想" },
+  { grade:"中上签", keyword:"慢养", poem:"慢工出细活\n好饭不怕晚\n把日子过成诗\n把身体养起来", career:"节奏放慢一点，质量比速度重要。", money:"细水长流，忌大额冒险。", health:"今年最该投资的是健康，早睡早起。", color:"浅绿", good:"早睡", bad:"透支" },
+  { grade:"上签", keyword:"闪光", poem:"是金子总会发光\n舞台虽小也登场\n你认真做事的样子\n自带光芒", career:"适合展示自己：汇报、分享、发作品，被看见才有机会。", money:"名气带来财气。", health:"自信是最好的状态。", color:"亮金", good:"展示", bad:"藏拙" },
+  { grade:"上上签", keyword:"双喜", poem:"好事成双喜临门\n福禄寿喜一起来\n左手事业右手家\n两边开花两边香", career:"工作和生活双丰收，重要节点接连到来。", money:"双份收入或双份惊喜。", health:"喜气养人，笑口常开。", color:"大红", good:"庆祝", bad:"扫兴" },
+  { grade:"中上签", keyword:"扎根", poem:"根深才能叶茂\n本固方能枝荣\n向下扎根的日子\n都是在为春天准备", career:"深耕一个领域、一个客户群，根扎得越深越稳。", money:"长期主义，复利思维。", health:"规律饮食，养好脾胃。", color:"土黄", good:"深耕", bad:"频繁换方向" },
+  { grade:"上签", keyword:"灵感", poem:"灵感如泉涌\n妙笔自生花\n脑子里的点子\n今年都落地吧", career:"创意爆发的一年，把想法做成产品、内容或方案。", money:"点子变现的机会多。", health:"用脑过度时去散步。", color:"亮橙", good:"记录想法", bad:"只想不做" },
+  { grade:"上上签", keyword:"安康", poem:"平安是福健康是金\n无病无灾笑盈盈\n吃得香睡得稳\n便是人间好光景", career:"状态稳定，适合稳步推进大计划。", money:"平安财，稳稳当当。", health:"今年健康运极佳，保持好习惯。", color:"玉色", good:"运动", bad:"久坐" },
+  { grade:"中上签", keyword:"取舍", poem:"舍得舍得有舍有得\n放下包袱轻装行\n该断的断该留的留\n明年自有新天地", career:"学会拒绝不重要的事，把精力给真正重要的项目。", money:"清理闲置和坏账，轻装上阵。", health:"断舍离也养心。", color:"灰蓝", good:"取舍", bad:"全都想要" },
+  { grade:"上签", keyword:"春风", poem:"春风得意正少年\n策马扬鞭向明天\n好运连连挡不住\n笑对人生每一天", career:"运势如春风，推进事情阻力小，适合主动出击。", money:"财源如春水，源源不断。", health:"神清气爽，适合户外运动。", color:"春绿", good:"主动", bad:"等待" },
+  { grade:"上上签", keyword:"圆满", poem:"花好月圆人长久\n事事圆满福满楼\n今年的你\n值得所有好事发生", career:"各方面趋于圆满，适合收官和开启新篇章。", money:"财运圆满，适合犒劳自己和家人。", health:"身心俱佳。", color:"金红", good:"感恩", bad:"遗憾" }
+];
+
+var current = null;
+var tube = document.getElementById('tube');
+var drawBtn = document.getElementById('draw');
+
+function hashCode(str) {
+  var h = 0;
+  for (var i = 0; i < str.length; i++) { h = (h * 31 + str.charCodeAt(i)) >>> 0; }
+  return h;
+}
+
+function draw() {
+  var name = document.getElementById('name').value.trim();
+  tube.classList.add('shaking');
+  drawBtn.disabled = true;
+  drawBtn.textContent = '摇签中…';
+  setTimeout(function () {
+    tube.classList.remove('shaking');
+    drawBtn.disabled = false;
+    drawBtn.textContent = '摇一摇 · 抽签';
+    var today = new Date();
+    var seed = name ? hashCode(name + today.getFullYear()) : Math.floor(Math.random() * 100000);
+    current = FORTUNES[seed % FORTUNES.length];
+    current._num = (seed % 9) + 1;
+    current._name = name;
+    show(current);
+  }, 900);
+}
+
+function show(f) {
+  document.getElementById('grade').textContent = f.grade;
+  document.getElementById('keyword').textContent = f.keyword;
+  document.getElementById('who').textContent = f._name ? (f._name + ' 的新年签') : '你的新年签';
+  document.getElementById('poem').textContent = f.poem;
+  document.getElementById('explain').innerHTML =
+    '<b>事业</b>　' + f.career + '<br><b>财运</b>　' + f.money + '<br><b>健康</b>　' + f.health;
+  document.getElementById('luckyColor').textContent = f.color;
+  document.getElementById('luckyNum').textContent = f._num;
+  document.getElementById('good').textContent = f.good;
+  document.getElementById('bad').textContent = f.bad;
+  document.getElementById('card').classList.add('show');
+  document.getElementById('actions').classList.add('show');
+  document.getElementById('card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+drawBtn.addEventListener('click', draw);
+document.getElementById('again').addEventListener('click', draw);
+
+document.getElementById('copy').addEventListener('click', function () {
+  if (!current) return;
+  var text = '🧧 我抽到了新年' + current.grade + '，年度关键词「' + current.keyword + '」！' +
+    current.poem.replace(/\n/g, '，') + '。新的一年，愿你' + current.keyword + '顺遂，万事胜意！';
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function () { alert('祝福语已复制，去分享吧'); });
+  } else { alert(text); }
+});
+
+document.getElementById('poster').addEventListener('click', function () {
+  if (!current) return;
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var g = ctx.createLinearGradient(0, 0, 0, 1180);
+  g.addColorStop(0, '#a01818'); g.addColorStop(1, '#7a1010');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 750, 1180);
+  ctx.strokeStyle = '#e8b64c'; ctx.lineWidth = 6;
+  ctx.strokeRect(36, 36, 678, 1108);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd97a';
+  ctx.font = 'bold 54px "PingFang SC", sans-serif';
+  ctx.fillText('新 年 运 势 签', 375, 140);
+  ctx.font = '30px "PingFang SC", sans-serif';
+  ctx.fillStyle = '#ffe9bb';
+  ctx.fillText(current._name ? current._name + ' 的新年签' : '我的新年签', 375, 200);
+  ctx.fillStyle = '#fff8ea';
+  roundRect(ctx, 90, 250, 570, 640, 28); ctx.fill();
+  ctx.fillStyle = '#b91f1f';
+  ctx.font = 'bold 34px "PingFang SC", sans-serif';
+  ctx.fillText(current.grade, 375, 330);
+  ctx.font = 'bold 110px "PingFang SC", sans-serif';
+  ctx.fillText(current.keyword, 375, 470);
+  ctx.fillStyle = '#7a3b12';
+  ctx.font = '36px "PingFang SC", sans-serif';
+  current.poem.split('\n').forEach(function (line, i) {
+    ctx.fillText(line, 375, 560 + i * 62);
+  });
+  ctx.fillStyle = '#ffe9bb';
+  ctx.font = '30px "PingFang SC", sans-serif';
+  ctx.fillText('幸运色 ' + current.color + ' · 幸运数字 ' + current._num, 375, 970);
+  ctx.fillText('宜 ' + current.good + ' · 忌 ' + current.bad, 375, 1025);
+  ctx.fillStyle = '#ffd97a';
+  ctx.font = 'bold 34px "PingFang SC", sans-serif';
+  ctx.fillText('新年快乐 · 万事顺意', 375, 1105);
+  var a = document.createElement('a');
+  a.download = '新年运势签-' + current.keyword + '.png';
+  a.href = cv.toDataURL('image/png');
+  a.click();
+});
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+</script>
+</body>
+</html>

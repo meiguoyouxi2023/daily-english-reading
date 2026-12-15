@@ -79,6 +79,16 @@
       <label for="voicePicker" style="font-size:14px;color:#6b7280">朗读声音</label>
       <select id="voicePicker" style="margin-top:6px"></select>
     </div>
+    <div style="margin-top:12px">
+      <div style="font-size:14px;color:#6b7280">朗读语速</div>
+      <div class="toolbar" id="speedBar" style="margin-top:6px">
+        <button type="button" class="btn-soft speed-btn" data-rate="0.55">很慢</button>
+        <button type="button" class="btn-soft speed-btn" data-rate="0.7">慢速</button>
+        <button type="button" class="btn-soft speed-btn" data-rate="0.85">较慢</button>
+        <button type="button" class="btn-soft speed-btn" data-rate="1">正常</button>
+        <button type="button" class="btn-soft speed-btn" data-rate="1.15">稍快</button>
+      </div>
+    </div>
     <div class="hint">点任意一句，展开中文翻译和语法讲解。</div>
     <div id="sentences"></div>
   </div>
@@ -148,15 +158,37 @@
   }
   voicePicker.addEventListener('change', function () {
     localStorage.setItem('voiceName', voicePicker.value);
-    speak('Hello, welcome to our factory.', 0.85);
+    speak('Hello, welcome to our factory.');
   });
+
+  function currentRate() {
+    var r = parseFloat(localStorage.getItem('speechRate') || '0.7');
+    return isNaN(r) ? 0.7 : r;
+  }
+  function paintSpeed() {
+    var r = String(currentRate());
+    Array.prototype.forEach.call(document.querySelectorAll('.speed-btn'), function (b) {
+      var on = b.getAttribute('data-rate') === r;
+      b.style.background = on ? '#2456c8' : '#eef1f6';
+      b.style.color = on ? '#fff' : '#1c2333';
+      b.style.fontWeight = on ? '600' : '400';
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.speed-btn'), function (b) {
+    b.addEventListener('click', function () {
+      localStorage.setItem('speechRate', b.getAttribute('data-rate'));
+      paintSpeed();
+      speak('Hello, welcome to our factory.');
+    });
+  });
+  paintSpeed();
 
   function speak(text, rate) {
     if (!('speechSynthesis' in window)) { alert('这个浏览器不支持朗读，换 Safari 或 Chrome 试试。'); return; }
     window.speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US';
-    u.rate = rate || 0.78;
+    u.rate = rate || currentRate();
     var chosen = window.speechSynthesis.getVoices().filter(function (v) {
       return v.name === voicePicker.value;
     })[0];
@@ -168,7 +200,7 @@
   });
   document.getElementById('playAll').addEventListener('click', function () {
     if (!current) return;
-    speak(current.sentences.map(function (s) { return s.en; }).join(' '), 0.78);
+    speak(current.sentences.map(function (s) { return s.en; }).join(' '));
   });
 
   function book() {
@@ -214,7 +246,7 @@
       div.querySelector('.note').textContent = s.note;
       div.addEventListener('click', function () { div.classList.toggle('open'); });
       div.querySelector('.speak').addEventListener('click', function (ev) {
-        ev.stopPropagation(); speak(s.en, 0.72);
+        ev.stopPropagation(); speak(s.en);
       });
       sBox.appendChild(div);
     });

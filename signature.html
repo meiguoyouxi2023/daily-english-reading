@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>签名设计 · 透明PNG</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ma-shan-zheng@5.0.0/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/zhi-mang-xing@5.0.0/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang@5.0.0/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/liu-jian-mao-cao@5.0.0/index.css">
+
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f6f7f9; color: #1c2333; }
@@ -230,6 +235,10 @@ function processUpload() {
 
 /* art signature */
 var STYLES = [
+  { name: '毛笔签名', font: '"Ma Shan Zheng","STKaiti",serif', skew: -0.08, rotate: -0.03, spacing: 4 },
+  { name: '行书签名', font: '"Zhi Mang Xing","STXingkai",serif', skew: -0.12, rotate: -0.04, spacing: 2 },
+  { name: '龙藏签名', font: '"Long Cang","STKaiti",serif', skew: -0.06, rotate: -0.02, spacing: 6 },
+  { name: '毛草签名', font: '"Liu Jian Mao Cao","STXingkai",serif', skew: -0.15, rotate: -0.05, spacing: 0 },
   { name: '行楷', font: '"STKaiti","Kaiti SC","KaiTi","楷体",serif', skew: -0.12, rotate: -0.03, spacing: 6 },
   { name: '行书', font: '"STXingkai","Xingkai SC","华文行楷","STKaiti",serif', skew: -0.18, rotate: -0.04, spacing: 2 },
   { name: '草书感', font: '"HanziPen SC","STXingkai","STKaiti",serif', skew: -0.3, rotate: -0.07, spacing: -2 },
@@ -267,6 +276,14 @@ function renderStyleList() {
 }
 function renderArt() {
   var name = document.getElementById('nameInput').value.trim();
+  if (name && document.fonts && document.fonts.load) {
+    var fam = STYLES[artStyle].font.split(',')[0];
+    document.fonts.load('100px ' + fam, name).then(function () { drawArt(name); });
+    return;
+  }
+  drawArt(name);
+}
+function drawArt(name) {
   ctx.clearRect(0, 0, board.width, board.height);
   if (!name) return;
   var s = STYLES[artStyle];
@@ -285,6 +302,7 @@ function renderArt() {
 }
 document.getElementById('nameInput').addEventListener('input', function () { renderStyleList(); renderArt(); });
 renderStyleList();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { renderStyleList(); if (mode === 'art') renderArt(); });
 
 /* download cropped transparent PNG */
 document.getElementById('download').addEventListener('click', function () {

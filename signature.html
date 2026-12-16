@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>签名设计 · 透明PNG</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f6f7f9; color: #1c2333; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 26px; text-align: center; }
+  .sub { text-align: center; color: #6b7280; font-size: 14px; margin-top: 6px; }
+  .tabs { display: flex; gap: 8px; margin-top: 22px; }
+  .tab { flex: 1; font: inherit; font-size: 15px; padding: 12px 4px; border: 1px solid #d8dee9; background: #fff; border-radius: 12px; cursor: pointer; color: #374151; }
+  .tab.on { background: #2456c8; color: #fff; border-color: #2456c8; font-weight: 600; }
+  .card { background: #fff; border-radius: 16px; padding: 18px; margin-top: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .stage {
+    border-radius: 12px; overflow: hidden; border: 1px solid #e5e9f0;
+    background-image: linear-gradient(45deg, #e8ebf0 25%, transparent 25%), linear-gradient(-45deg, #e8ebf0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e8ebf0 75%), linear-gradient(-45deg, transparent 75%, #e8ebf0 75%);
+    background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0; background-color: #fff;
+  }
+  canvas#board { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .row label { font-size: 14px; color: #6b7280; }
+  button { font: inherit; cursor: pointer; border: none; border-radius: 10px; padding: 10px 18px; font-size: 15px; }
+  .btn-main { background: #2456c8; color: #fff; font-weight: 600; flex: 1; padding: 14px; font-size: 16px; }
+  .btn-soft { background: #eef1f6; color: #1c2333; }
+  .color-dot { width: 32px; height: 32px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; padding: 0; }
+  .color-dot.on { border-color: #2456c8; }
+  input[type="text"] { width: 100%; font: inherit; font-size: 18px; padding: 13px 14px; border: 1px solid #d8dee9; border-radius: 12px; outline: none; }
+  input[type="range"] { flex: 1; }
+  .styles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .style-item { border: 1px solid #e5e9f0; border-radius: 12px; padding: 18px 8px; text-align: center; font-size: 34px; cursor: pointer; background: #fff; overflow: hidden; white-space: nowrap; }
+  .style-item.on { border-color: #2456c8; box-shadow: 0 0 0 2px #c9d9fb; }
+  .hint { color: #9aa3b2; font-size: 13px; margin-top: 12px; line-height: 1.7; }
+  .upload-box { border: 2px dashed #c4cede; border-radius: 12px; padding: 26px; text-align: center; color: #6b7280; cursor: pointer; font-size: 15px; }
+  footer { text-align: center; color: #b6bfce; font-size: 13px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>签名设计</h1>
+  <div class="sub">手写签名 · 照片去背景 · 艺术字签名，保存透明 PNG</div>
+
+  <div class="tabs">
+    <button class="tab on" data-panel="draw">✍️ 手写签名</button>
+    <button class="tab" data-panel="upload">📷 照片去背景</button>
+    <button class="tab" data-panel="art">🎨 艺术字签名</button>
+  </div>
+
+  <div class="card">
+    <div class="stage"><canvas id="board" width="1000" height="520"></canvas></div>
+
+    <div class="panel on" id="panel-draw">
+      <div class="row">
+        <label>笔粗细</label>
+        <input type="range" id="penWidth" min="2" max="14" value="5">
+      </div>
+      <div class="hint">在上面的格子里用手指或鼠标写签名，背景是透明的。</div>
+    </div>
+
+    <div class="panel" id="panel-upload">
+      <div class="upload-box" id="uploadBox">点这里选择签名照片<br>白纸黑字拍的照片效果最好</div>
+      <input type="file" id="fileInput" accept="image/*" style="display:none">
+      <div class="row">
+        <label>去背景强度</label>
+        <input type="range" id="threshold" min="20" max="120" value="55">
+      </div>
+      <div class="hint">上传后自动去除纸张背景。笔画太淡就把强度调小，纸纹残留就调大。</div>
+    </div>
+
+    <div class="panel" id="panel-art">
+      <input type="text" id="nameInput" placeholder="输入你的名字" maxlength="8">
+      <div class="styles" id="styles"></div>
+      <div class="hint">点一种风格，上面的预览就会换成那个样子。</div>
+    </div>
+
+    <div class="row">
+      <label>墨水颜色</label>
+      <button class="color-dot on" data-color="#141414" style="background:#141414" aria-label="黑色"></button>
+      <button class="color-dot" data-color="#1a3fae" style="background:#1a3fae" aria-label="蓝色"></button>
+      <button class="color-dot" data-color="#b91f1f" style="background:#b91f1f" aria-label="红色"></button>
+      <button class="btn-soft" id="clear" style="margin-left:auto">清空</button>
+    </div>
+    <div class="row">
+      <button class="btn-main" id="download">保存透明 PNG</button>
+    </div>
+  </div>
+
+  <footer>签名只在你的手机里处理，不会上传到任何服务器</footer>
+</div>
+
+<script>
+var board = document.getElementById('board');
+var ctx = board.getContext('2d');
+ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+var inkColor = '#141414';
+var mode = 'draw';
+var uploadedImg = null;
+var artStyle = 0;
+
+/* tabs */
+Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (tab) {
+  tab.addEventListener('click', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.classList.remove('on'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.panel'), function (p) { p.classList.remove('on'); });
+    tab.classList.add('on');
+    mode = tab.getAttribute('data-panel');
+    document.getElementById('panel-' + mode).classList.add('on');
+    if (mode === 'art') renderArt();
+    if (mode === 'upload' && uploadedImg) processUpload();
+  });
+});
+
+/* color */
+Array.prototype.forEach.call(document.querySelectorAll('.color-dot'), function (dot) {
+  dot.addEventListener('click', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.color-dot'), function (d) { d.classList.remove('on'); });
+    dot.classList.add('on');
+    inkColor = dot.getAttribute('data-color');
+    if (mode === 'art') renderArt();
+    if (mode === 'upload' && uploadedImg) processUpload();
+    if (mode === 'draw') recolor();
+  });
+});
+
+function recolor() {
+  var img = ctx.getImageData(0, 0, board.width, board.height);
+  var d = img.data;
+  var r = parseInt(inkColor.slice(1, 3), 16), g = parseInt(inkColor.slice(3, 5), 16), b = parseInt(inkColor.slice(5, 7), 16);
+  for (var i = 0; i < d.length; i += 4) {
+    if (d[i + 3] > 0) { d[i] = r; d[i + 1] = g; d[i + 2] = b; }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+document.getElementById('clear').addEventListener('click', function () {
+  ctx.clearRect(0, 0, board.width, board.height);
+});
+
+/* handwriting */
+var drawing = false, last = null;
+function pos(e) {
+  var rect = board.getBoundingClientRect();
+  var x = (e.touches ? e.touches[0].clientX : e.clientX);
+  var y = (e.touches ? e.touches[0].clientY : e.clientY);
+  return { x: (x - rect.left) * board.width / rect.width, y: (y - rect.top) * board.height / rect.height };
+}
+function start(e) {
+  if (mode !== 'draw') return;
+  drawing = true; last = pos(e);
+  ctx.strokeStyle = inkColor;
+  ctx.lineWidth = Number(document.getElementById('penWidth').value) * 2;
+  ctx.beginPath(); ctx.moveTo(last.x, last.y);
+  e.preventDefault();
+}
+function move(e) {
+  if (!drawing || mode !== 'draw') return;
+  var p = pos(e);
+  ctx.lineTo(p.x, p.y); ctx.stroke();
+  last = p;
+  e.preventDefault();
+}
+function end() { drawing = false; }
+board.addEventListener('mousedown', start);
+board.addEventListener('mousemove', move);
+window.addEventListener('mouseup', end);
+board.addEventListener('touchstart', start, { passive: false });
+board.addEventListener('touchmove', move, { passive: false });
+board.addEventListener('touchend', end);
+
+/* upload background removal */
+var uploadBox = document.getElementById('uploadBox');
+var fileInput = document.getElementById('fileInput');
+uploadBox.addEventListener('click', function () { fileInput.click(); });
+fileInput.addEventListener('change', function () {
+  var file = fileInput.files[0];
+  if (!file) return;
+  var img = new Image();
+  img.onload = function () { uploadedImg = img; processUpload(); };
+  img.src = URL.createObjectURL(file);
+});
+document.getElementById('threshold').addEventListener('input', function () {
+  if (uploadedImg) processUpload();
+});
+
+function processUpload() {
+  var img = uploadedImg;
+  var scale = Math.min(board.width / img.width, board.height / img.height);
+  var w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+  var tmp = document.createElement('canvas');
+  tmp.width = w; tmp.height = h;
+  var tctx = tmp.getContext('2d');
+  tctx.drawImage(img, 0, 0, w, h);
+  var data = tctx.getImageData(0, 0, w, h);
+  var d = data.data;
+  var grays = [];
+  for (var i = 0; i < d.length; i += 16) grays.push(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+  grays.sort(function (a, b) { return a - b; });
+  var paper = grays[Math.floor(grays.length * 0.92)];
+  var ink = grays[Math.floor(grays.length * 0.02)];
+  var cut = Number(document.getElementById('threshold').value);
+  var r = parseInt(inkColor.slice(1, 3), 16), g = parseInt(inkColor.slice(3, 5), 16), b = parseInt(inkColor.slice(5, 7), 16);
+  var minX = w, minY = h, maxX = 0, maxY = 0;
+  for (var p = 0; p < d.length; p += 4) {
+    var gray = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+    var alpha = Math.max(0, Math.min(255, (paper - gray) / Math.max(paper - ink, 1) * 255));
+    alpha = alpha < cut ? 0 : Math.min(255, (alpha - cut) / (255 - cut) * 255 * 1.2);
+    d[p] = r; d[p + 1] = g; d[p + 2] = b; d[p + 3] = alpha;
+    if (alpha > 100) {
+      var idx = p / 4, x = idx % w, y = Math.floor(idx / w);
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+  }
+  tctx.putImageData(data, 0, 0);
+  ctx.clearRect(0, 0, board.width, board.height);
+  if (maxX > minX && maxY > minY) {
+    var pad = 24;
+    var cw = maxX - minX + pad * 2, ch = maxY - minY + pad * 2;
+    var s2 = Math.min(board.width / cw, board.height / ch);
+    ctx.drawImage(tmp, minX - pad, minY - pad, cw, ch,
+      (board.width - cw * s2) / 2, (board.height - ch * s2) / 2, cw * s2, ch * s2);
+  } else {
+    ctx.drawImage(tmp, (board.width - w) / 2, (board.height - h) / 2);
+  }
+}
+
+/* art signature */
+var STYLES = [
+  { name: '行楷', font: '"STKaiti","KaiTi","楷体",serif', skew: -0.12, rotate: -0.03, spacing: 6 },
+  { name: '草书感', font: '"STXingkai","华文行楷","STKaiti",serif', skew: -0.25, rotate: -0.06, spacing: 2 },
+  { name: '隶书感', font: '"STLiti","隶书","STKaiti",serif', skew: 0, rotate: 0, spacing: 14 },
+  { name: '潇洒体', font: '"STFangsong","仿宋","STKaiti",serif', skew: -0.35, rotate: -0.09, spacing: 0 },
+  { name: '端庄体', font: '"STSong","宋体",serif', skew: 0, rotate: 0, spacing: 22 },
+  { name: '飞扬体', font: '"STKaiti","KaiTi",serif', skew: -0.45, rotate: -0.12, spacing: -4 }
+];
+var stylesBox = document.getElementById('styles');
+function renderStyleList() {
+  var name = document.getElementById('nameInput').value.trim() || '签名';
+  stylesBox.innerHTML = '';
+  STYLES.forEach(function (s, i) {
+    var div = document.createElement('div');
+    div.className = 'style-item' + (i === artStyle ? ' on' : '');
+    div.style.fontFamily = s.font;
+    div.style.transform = 'skewX(' + (s.skew * 40) + 'deg)';
+    div.textContent = name;
+    div.title = s.name;
+    div.addEventListener('click', function () { artStyle = i; renderStyleList(); renderArt(); });
+    stylesBox.appendChild(div);
+  });
+}
+function renderArt() {
+  var name = document.getElementById('nameInput').value.trim();
+  ctx.clearRect(0, 0, board.width, board.height);
+  if (!name) return;
+  var s = STYLES[artStyle];
+  var size = Math.min(300, 900 / Math.max(name.length, 1));
+  ctx.save();
+  ctx.translate(board.width / 2, board.height / 2);
+  ctx.rotate(s.rotate);
+  ctx.transform(1, 0, s.skew, 1, 0, 0);
+  ctx.font = size + 'px ' + s.font;
+  ctx.fillStyle = inkColor;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  try { ctx.letterSpacing = s.spacing + 'px'; } catch (e) {}
+  ctx.fillText(name, 0, 0);
+  ctx.restore();
+}
+document.getElementById('nameInput').addEventListener('input', function () { renderStyleList(); renderArt(); });
+renderStyleList();
+
+/* download cropped transparent PNG */
+document.getElementById('download').addEventListener('click', function () {
+  var img = ctx.getImageData(0, 0, board.width, board.height);
+  var d = img.data;
+  var minX = board.width, minY = board.height, maxX = 0, maxY = 0, found = false;
+  for (var p = 0; p < d.length; p += 4) {
+    if (d[p + 3] > 10) {
+      found = true;
+      var idx = p / 4, x = idx % board.width, y = Math.floor(idx / board.width);
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+  }
+  if (!found) { alert('先写个签名，或者上传照片、输入名字'); return; }
+  var pad = 30;
+  minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+  maxX = Math.min(board.width, maxX + pad); maxY = Math.min(board.height, maxY + pad);
+  var out = document.createElement('canvas');
+  out.width = maxX - minX; out.height = maxY - minY;
+  out.getContext('2d').drawImage(board, minX, minY, out.width, out.height, 0, 0, out.width, out.height);
+  var a = document.createElement('a');
+  a.download = '签名-透明.png';
+  a.href = out.toDataURL('image/png');
+  a.click();
+});
+</script>
+</body>
+</html>

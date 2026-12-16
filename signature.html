@@ -230,12 +230,24 @@ function processUpload() {
 
 /* art signature */
 var STYLES = [
-  { name: '行楷', font: '"STKaiti","KaiTi","楷体",serif', skew: -0.12, rotate: -0.03, spacing: 6 },
-  { name: '草书感', font: '"STXingkai","华文行楷","STKaiti",serif', skew: -0.25, rotate: -0.06, spacing: 2 },
-  { name: '隶书感', font: '"STLiti","隶书","STKaiti",serif', skew: 0, rotate: 0, spacing: 14 },
-  { name: '潇洒体', font: '"STFangsong","仿宋","STKaiti",serif', skew: -0.35, rotate: -0.09, spacing: 0 },
-  { name: '端庄体', font: '"STSong","宋体",serif', skew: 0, rotate: 0, spacing: 22 },
-  { name: '飞扬体', font: '"STKaiti","KaiTi",serif', skew: -0.45, rotate: -0.12, spacing: -4 }
+  { name: '行楷', font: '"STKaiti","Kaiti SC","KaiTi","楷体",serif', skew: -0.12, rotate: -0.03, spacing: 6 },
+  { name: '行书', font: '"STXingkai","Xingkai SC","华文行楷","STKaiti",serif', skew: -0.18, rotate: -0.04, spacing: 2 },
+  { name: '草书感', font: '"HanziPen SC","STXingkai","STKaiti",serif', skew: -0.3, rotate: -0.07, spacing: -2 },
+  { name: '手写体', font: '"Hannotate SC","HanziPen SC","STKaiti",serif', skew: -0.1, rotate: -0.02, spacing: 4 },
+  { name: '隶书', font: '"STLiti","Libian SC","隶书","STKaiti",serif', skew: 0, rotate: 0, spacing: 14 },
+  { name: '娃娃体', font: '"Wawati SC","Yuanti SC","PingFang SC",sans-serif', skew: -0.05, rotate: -0.02, spacing: 8 },
+  { name: '雅痞体', font: '"Yuppy SC","STKaiti",serif', skew: -0.2, rotate: -0.05, spacing: 0 },
+  { name: '报隶体', font: '"Baoli SC","STLiti","STKaiti",serif', skew: -0.06, rotate: 0, spacing: 10 },
+  { name: '仿宋', font: '"STFangsong","仿宋","STKaiti",serif', skew: -0.08, rotate: -0.02, spacing: 8 },
+  { name: '潇洒体', font: '"STFangsong","STKaiti",serif', skew: -0.35, rotate: -0.09, spacing: 0 },
+  { name: '端庄宋', font: '"STSong","Songti SC","宋体",serif', skew: 0, rotate: 0, spacing: 22 },
+  { name: '黑体签', font: '"STHeiti","Heiti SC","PingFang SC",sans-serif', skew: -0.15, rotate: -0.03, spacing: 6, weight: 'bold' },
+  { name: '圆体签', font: '"Yuanti SC","PingFang SC",sans-serif', skew: -0.08, rotate: -0.02, spacing: 10 },
+  { name: '飞扬体', font: '"STKaiti","KaiTi",serif', skew: -0.45, rotate: -0.12, spacing: -4 },
+  { name: '狂草感', font: '"STXingkai","HanziPen SC","STKaiti",serif', skew: -0.5, rotate: -0.14, spacing: -8 },
+  { name: '清秀体', font: '"STKaiti","Kaiti SC",serif', skew: -0.05, rotate: 0.01, spacing: 16 },
+  { name: '商务签', font: '"PingFang SC","STHeiti",sans-serif', skew: -0.22, rotate: -0.04, spacing: 4, weight: '600' },
+  { name: '英文花体', font: '"Snell Roundhand","Brush Script MT","STKaiti",cursive', skew: -0.1, rotate: -0.04, spacing: 2 }
 ];
 var stylesBox = document.getElementById('styles');
 function renderStyleList() {
@@ -245,6 +257,7 @@ function renderStyleList() {
     var div = document.createElement('div');
     div.className = 'style-item' + (i === artStyle ? ' on' : '');
     div.style.fontFamily = s.font;
+    if (s.weight) div.style.fontWeight = s.weight;
     div.style.transform = 'skewX(' + (s.skew * 40) + 'deg)';
     div.textContent = name;
     div.title = s.name;
@@ -262,7 +275,7 @@ function renderArt() {
   ctx.translate(board.width / 2, board.height / 2);
   ctx.rotate(s.rotate);
   ctx.transform(1, 0, s.skew, 1, 0, 0);
-  ctx.font = size + 'px ' + s.font;
+  ctx.font = (s.weight ? s.weight + ' ' : '') + size + 'px ' + s.font;
   ctx.fillStyle = inkColor;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>英语进阶卡片</title>
+<style>
+:root{--bg:#f7f4ee;--ink:#262a34;--muted:#787c87;--accent:#d65a31;--card:#fff;--line:#e4ded2;--good:#2e7d4f;--mid:#c07f13;--bad:#c0392b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;margin:8px 0 4px}
+.sub{color:var(--muted);font-size:15px;margin-bottom:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:12px 4px;font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:14px;color:var(--ink)}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.bar{height:8px;background:#e9e2d4;border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px 24px;min-height:300px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;box-shadow:0 4px 18px rgba(60,50,30,.06)}
+.tag{align-self:flex-start;font-size:13px;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:2px 10px;margin-bottom:16px}
+.front{font-size:27px;line-height:1.5;white-space:pre-line}
+.front .blank{color:var(--accent);font-weight:800}
+.hint{color:var(--muted);font-size:15px;margin-top:22px}
+.answer{font-size:30px;font-weight:800;color:var(--accent)}
+.back{font-size:24px;line-height:1.5;margin-top:12px;white-space:pre-line}
+.note{color:var(--muted);font-size:17px;margin-top:14px;line-height:1.5}
+.speak{align-self:flex-start;margin-top:20px;padding:10px 18px;font-size:16px;border:1px solid var(--line);background:#faf7f0;border-radius:99px;color:var(--ink)}
+.grades{display:flex;gap:10px;margin-top:16px}
+.grades button{flex:1;padding:16px 4px;font-size:18px;font-weight:700;border:none;border-radius:16px;color:#fff}
+.g-bad{background:var(--bad)}.g-mid{background:var(--mid)}.g-good{background:var(--good)}
+.grades small{display:block;font-weight:400;font-size:13px;opacity:.9;margin-top:2px}
+.done{text-align:center;padding:48px 20px;background:var(--card);border:1px solid var(--line);border-radius:22px}
+.done .big{font-size:52px}
+.done p{color:var(--muted);line-height:1.7}
+.daynav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.daynav button{padding:8px 16px;font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:12px}
+.list-item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:10px}
+.list-item .q{font-size:19px;line-height:1.5;white-space:pre-line}
+.list-item .a{color:var(--accent);font-weight:700;margin-top:8px}
+.list-item .n{color:var(--muted);font-size:15px;margin-top:4px}
+.reset{display:block;margin:28px auto 0;background:none;border:none;color:var(--muted);font-size:14px;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>英语进阶卡片</h1>
+<div class="sub" id="sub"></div>
+<div class="tabs">
+<button data-mode="today" class="on">今日新卡</button>
+<button data-mode="due">到期复习 <span id="dueCount"></span></button>
+<button data-mode="all">全部卡片</button>
+</div>
+<div id="study">
+<div class="daynav" id="daynav" style="display:none">
+<button id="prevDay">‹ 前一天</button><b id="dayLabel"></b><button id="nextDay">后一天 ›</button>
+</div>
+<div class="meta"><span id="pos"></span><span id="stat"></span></div>
+<div class="bar"><i id="prog"></i></div>
+<div id="stage"></div>
+</div>
+<div id="list" style="display:none"></div>
+<button class="reset" id="reset">重置学习进度</button>
+</div>
+<script>
+const CARDS = [{"deck": "错题卡", "f": "They played football ___ two hours.", "b": "They played football for two hours.", "a": "for", "n": "时间段前面加 for", "sf": "", "s": "They played football for two hours.", "id": 0, "day": 1}, {"deck": "错题卡", "f": "He arrived ___ Beijing last night.", "b": "He arrived in Beijing last night.", "a": "in", "n": "大城市用 in，不用 at", "sf": "", "s": "He arrived in Beijing last night.", "id": 1, "day": 1}, {"deck": "错题卡", "f": "We met ___ Monday morning.", "b": "We met on Monday morning.", "a": "on", "n": "具体某天的上午用 on", "sf": "", "s": "We met on Monday morning.", "id": 2, "day": 1}, {"deck": "错题卡", "f": "The train leaves ___ eight o'clock.", "b": "The train leaves at eight o'clock.", "a": "at", "n": "几点钟用 at", "sf": "", "s": "The train leaves at eight o'clock.", "id": 3, "day": 1}, {"deck": "错题卡", "f": "Look at the clouds! It ___ rain.", "b": "Look at the clouds! It is going to rain.", "a": "is going to", "n": "眼前有迹象：be going to（will 是临时决定/承诺）", "sf": "", "s": "Look at the clouds! It is going to rain.", "id": 4, "day": 1}, {"deck": "错题卡", "f": "I have learned English ___ three years.", "b": "I have learned English for three years.", "a": "for", "n": "for + 时间段", "sf": "", "s": "I have learned English for three years.", "id": 5, "day": 1}, {"deck": "错题卡", "f": "I have ___ learning English for three years.", "b": "I have been learning English for three years.", "a": "been", "n": "have been doing：一直持续到现在", "sf": "", "s": "I have been learning English for three years.", "id": 6, "day": 1}, {"deck": "错题卡", "f": "She has worked here ___ 2021.", "b": "She has worked here since 2021.", "a": "since", "n": "since + 时间点", "sf": "", "s": "She has worked here since 2021.", "id": 7, "day": 1}, {"deck": "错题卡", "f": "Yesterday I didn't go out ___ it was raining.", "b": "Yesterday I didn't go out because it was raining.", "a": "because", "n": "because 小写，前面不用逗号也可以", "sf": "", "s": "Yesterday I didn't go out because it was raining.", "id": 8, "day": 2}, {"deck": "错题卡", "f": "I have ___ here for six years. (live)", "b": "I have lived here for six years.", "a": "lived", "n": "have + 过去分词 lived", "sf": "", "s": "I have lived here for six years.", "id": 9, "day": 2}, {"deck": "错题卡", "f": "We waited ___ an hour.", "b": "We waited for an hour.", "a": "for", "n": "wait for + 时间段/人", "sf": "", "s": "We waited for an hour.", "id": 10, "day": 2}, {"deck": "错题卡", "f": "He got home ___ six o'clock.", "b": "He got home at six o'clock.", "a": "at", "n": "at + 钟点", "sf": "", "s": "He got home at six o'clock.", "id": 11, "day": 2}, {"deck": "通用卡", "f": "Yesterday I ___ go out because I was sick.", "b": "Yesterday I didn't go out because I was sick.", "a": "didn't", "n": "过去时前后一致：didn't / was", "sf": "", "s": "Yesterday I didn't go out because I was sick.", "id": 12, "day": 2}, {"deck": "通用卡", "f": "He arrived ___ Shanghai last night.", "b": "He arrived in Shanghai last night.", "a": "in", "n": "大城市 in；具体点 at", "sf": "", "s": "He arrived in Shanghai last night.", "id": 13, "day": 2}, {"deck": "通用卡", "f": "We met ___ Monday morning.", "b": "We met on Monday morning.", "a": "on", "n": "具体某天上午用 on", "sf": "", "s": "We met on Monday morning.", "id": 14, "day": 2}, {"deck": "通用卡", "f": "The meeting starts ___ nine o'clock.", "b": "The meeting starts at nine o'clock.", "a": "at", "n": "几点钟用 at", "sf": "", "s": "The meeting starts at nine o'clock.", "id": 15, "day": 2}, {"deck": "通用卡", "f": "Has she finished her homework ___?", "b": "Has she finished her homework yet?", "a": "yet", "n": "疑问句末尾用 yet", "sf": "", "s": "Has she finished her homework yet?", "id": 16, "day": 3}, {"deck": "通用卡", "f": "I have ___ finished my homework.", "b": "I have already finished my homework.", "a": "already", "n": "already 放在 have 和过去分词之间", "sf": "", "s": "I have already finished my homework.", "id": 17, "day": 3}, {"deck": "通用卡", "f": "I have lived here ___ 2020.", "b": "I have lived here since 2020.", "a": "since", "n": "since + 时间点", "sf": "", "s": "I have lived here since 2020.", "id": 18, "day": 3}, {"deck": "通用卡", "f": "I have lived here ___ six years.", "b": "I have lived here for six years.", "a": "for", "n": "for + 时间段", "sf": "", "s": "I have lived here for six years.", "id": 19, "day": 3}, {"deck": "通用卡", "f": "Look at the clouds! It ___ rain.", "b": "Look at the clouds! It is going to rain.", "a": "is going to", "n": "有迹象的将来：be going to", "sf": "", "s": "Look at the clouds! It is going to rain.", "id": 20, "day": 3}, {"deck": "通用卡", "f": "You ___ smoke here. It's not allowed.", "b": "You mustn't smoke here. It's not allowed.", "a": "mustn't", "n": "mustn't = 禁止", "sf": "", "s": "You mustn't smoke here. It's not allowed.", "id": 21, "day": 3}, {"deck": "通用卡", "f": "There ___ many people in the park yesterday.", "b": "There were many people in the park yesterday.", "a": "were", "n": "yesterday + 复数：there were", "sf": "", "s": "There were many people in the park yesterday.", "id": 22, "day": 3}, {"deck": "通用卡", "f": "This book is ___ interesting than that one.", "b": "This book is more interesting than that one.", "a": "more", "n": "长形容词比较级：more + 形容词", "sf": "", "s": "This book is more interesting than that one.", "id": 23, "day": 3}, {"deck": "通用卡", "f": "He is the ___ student in our class.", "b": "He is the best student in our class.", "a": "best", "n": "最高级：the best", "sf": "", "s": "He is the best student in our class.", "id": 24, "day": 4}, {"deck": "通用卡", "f": "I am interested ___ music.", "b": "I am interested in music.", "a": "in", "n": "be interested in", "sf": "", "s": "I am interested in music.", "id": 25, "day": 4}, {"deck": "通用卡", "f": "She is good ___ English.", "b": "She is good at English.", "a": "at", "n": "be good at 擅长", "sf": "", "s": "She is good at English.", "id": 26, "day": 4}, {"deck": "通用卡", "f": "I enjoy ___ to music.", "b": "I enjoy listening to music.", "a": "listening", "n": "enjoy + 动名词", "sf": "", "s": "I enjoy listening to music.", "id": 27, "day": 4}, {"deck": "通用卡", "f": "I decided ___ learn English.", "b": "I decided to learn English.", "a": "to", "n": "decide to do 决定做", "sf": "", "s": "I decided to learn English.", "id": 28, "day": 4}, {"deck": "通用卡", "f": "I spend an hour ___ English every day.", "b": "I spend an hour learning English every day.", "a": "learning", "n": "spend time doing 花时间做", "sf": "", "s": "I spend an hour learning English every day.", "id": 29, "day": 4}, {"deck": "通用卡", "f": "I read ___ interesting book yesterday.", "b": "I read an interesting book yesterday.", "a": "an", "n": "元音音素开头用 an", "sf": "", "s": "I read an interesting book yesterday.", "id": 30, "day": 4}, {"deck": "通用卡", "f": "I look forward to ___ you again.", "b": "I look forward to seeing you again.", "a": "seeing", "n": "look forward to + 动名词", "sf": "", "s": "I look forward to seeing you again.", "id": 31, "day": 4}, {"deck": "通用卡", "f": "🧭\nsomething you learn by doing things\nTravel is a good ___.", "b": "experience /ɪkˈspɪriəns/", "a": "experience", "n": "经历/经验", "sf": "", "s": "experience. Travel is a good experience.", "id": 32, "day": 5}, {"deck": "通用卡", "f": "🤔\na choice you make after thinking\nI made a difficult ___.", "b": "decision /dɪˈsɪʒən/", "a": "decision", "n": "决定（make a decision）", "sf": "", "s": "decision. I made a difficult decision.", "id": 33, "day": 5}, {"deck": "通用卡", "f": "🚪\na good chance to do something\nThis is a great ___ to learn.", "b": "opportunity /ˌɑpərˈtunəti/", "a": "opportunity", "n": "机会", "sf": "", "s": "opportunity. This is a great opportunity to learn.", "id": 34, "day": 5}, {"deck": "通用卡", "f": "🌍\nthe natural world around us\nWe should protect the ___.", "b": "environment /ɪnˈvaɪrənmənt/", "a": "environment", "n": "环境", "sf": "", "s": "environment. We should protect the environment.", "id": 35, "day": 5}, {"deck": "通用卡", "f": "🛋️\nrelaxed and pleasant, not hard or tight\nThis chair is very ___.", "b": "comfortable /ˈkʌmftərbəl/", "a": "comfortable", "n": "舒服的", "sf": "", "s": "comfortable. This chair is very comfortable.", "id": 36, "day": 5}, {"deck": "通用卡", "f": "⚠️\nnot safe; it can hurt you\nDriving too fast is ___.", "b": "dangerous /ˈdeɪndʒərəs/", "a": "dangerous", "n": "危险的", "sf": "", "s": "dangerous. Driving too fast is dangerous.", "id": 37, "day": 5}, {"deck": "通用卡", "f": "⚡\nquickly and without warning\n___ it started to rain.", "b": "suddenly /ˈsʌdənli/", "a": "suddenly", "n": "突然地", "sf": "", "s": "suddenly. Suddenly it started to rain.", "id": 38, "day": 5}, {"deck": "通用卡", "f": "🕐\nnot long ago\nI saw him ___.", "b": "recently /ˈrisəntli/", "a": "recently", "n": "最近", "sf": "", "s": "recently. I saw him recently.", "id": 39, "day": 5}, {"deck": "通用卡", "f": "⭐\nmore than others; in particular\nI love fruit, ___ apples.", "b": "especially /ɪˈspeʃəli/", "a": "especially", "n": "尤其", "sf": "", "s": "especially. I love fruit, especially apples.", "id": 40, "day": 6}, {"deck": "通用卡", "f": "🎲\nlikely, but not certain\nHe will ___ come tomorrow.", "b": "probably /ˈprɑbəbli/", "a": "probably", "n": "大概", "sf": "", "s": "probably. He will probably come tomorrow.", "id": 41, "day": 6}, {"deck": "通用卡", "f": "ℹ️\nfacts and knowledge (uncountable!)\nI need more ___.", "b": "information /ˌɪnfərˈmeɪʃən/", "a": "information", "n": "信息（不可数）", "sf": "", "s": "information. I need more information.", "id": 42, "day": 6}, {"deck": "通用卡", "f": "💡\nan opinion about what someone should do (uncountable!)\nThank you for your ___.", "b": "advice /ədˈvaɪs/", "a": "advice", "n": "建议（不可数）", "sf": "", "s": "advice. Thank you for your advice.", "id": 43, "day": 6}, {"deck": "通用卡", "f": "🎧 Listen. Which word do you hear?\nA. sink   B. think", "b": "think /θɪŋk/", "a": "think", "n": "think 舌尖在齿间送气 /θ/", "sf": "think", "s": "sink. think.", "id": 44, "day": 6}, {"deck": "通用卡", "f": "🎧 Listen. Which word do you hear?\nA. tree   B. three", "b": "three /θriː/", "a": "three", "n": "three 开头是 /θ/ 不是 t", "sf": "three", "s": "tree. three.", "id": 45, "day": 6}, {"deck": "通用卡", "f": "🎧 Listen. Which word do you hear?\nA. prize   B. price", "b": "price /praɪs/", "a": "price", "n": "price 结尾清音 /s/", "sf": "price", "s": "prize. price.", "id": 46, "day": 6}, {"deck": "通用卡", "f": "🎧 Listen. Which word do you hear?\nA. ship   B. sheep", "b": "sheep /ʃiːp/", "a": "sheep", "n": "sheep 长元音，ship 短", "sf": "sheep", "s": "ship. sheep.", "id": 47, "day": 6}, {"deck": "通用卡", "f": "🎧 Listen. Which word do you hear?\nA. leave   B. live", "b": "live /lɪv/", "a": "live", "n": "live 短音 /ɪ/", "sf": "live", "s": "leave. live.", "id": 48, "day": 7}, {"deck": "通用卡", "f": "🎧 Listen. Which word do you hear?\nA. bad   B. bed", "b": "bed /bed/", "a": "bed", "n": "bed 嘴巴开得小", "sf": "bed", "s": "bad. bed.", "id": 49, "day": 7}, {"deck": "通用卡", "f": "🎧 Listen. Which word do you hear?\nA. work   B. worked", "b": "worked /wɜrkt/", "a": "worked", "n": "-ed 词尾别吞", "sf": "worked", "s": "work. worked.", "id": 50, "day": 7}, {"deck": "通用卡", "f": "🎧 Listen. Which word do you hear?\nA. play   B. played", "b": "played /pleɪd/", "a": "played", "n": "played 结尾是 /d/，轻轻带出", "sf": "played", "s": "play. played.", "id": 51, "day": 7}];
+const START = new Date(2026,11,20); // Day 1 = 2026-12-20
+const today0 = new Date(); today0.setHours(0,0,0,0);
+const DAY = Math.max(1, Math.floor((today0-START)/86400000)+1);
+const KEY = "frost-anki-v1";
+let state = {};
+try{ state = JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function dueOf(id){ const s=state[id]; return s? s.due : null; }
+let mode="today", viewDay=Math.min(DAY, Math.ceil(CARDS.length/8)), queue=[], idx=0, flipped=false, total=0;
+
+function speak(text){
+  if(!text) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-US"; u.rate=0.85;
+  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("en-US"));
+  if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function frontHtml(c){return esc(c.f).replace(/___/g,'<span class="blank">___</span>');}
+
+function buildQueue(){
+  if(mode==="today") queue = CARDS.filter(c=>c.day===viewDay).map(c=>c.id);
+  else if(mode==="due") queue = CARDS.filter(c=>{const d=dueOf(c.id);return d!==null&&d<=today0.getTime();}).map(c=>c.id);
+  idx=0; total=queue.length; flipped=false;
+}
+function render(){
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.mode===mode));
+  const dueN = CARDS.filter(c=>{const d=dueOf(c.id);return d!==null&&d<=today0.getTime();}).length;
+  document.getElementById("dueCount").textContent = dueN? "("+dueN+")":"";
+  const learned = Object.keys(state).length;
+  document.getElementById("sub").textContent = "今天是 Day "+DAY+" · 已学 "+learned+" / "+CARDS.length+" 张 · 每天 8 张新卡";
+  document.getElementById("study").style.display = mode==="all"?"none":"block";
+  document.getElementById("list").style.display = mode==="all"?"block":"none";
+  if(mode==="all"){ renderList(); return; }
+  document.getElementById("daynav").style.display = mode==="today"?"flex":"none";
+  document.getElementById("dayLabel").textContent = "Day "+viewDay+" 的卡片";
+  const stage=document.getElementById("stage");
+  document.getElementById("pos").textContent = total? ("第 "+Math.min(idx+1,total)+" / "+total+" 张"):"";
+  document.getElementById("stat").textContent = mode==="today"?"先说出答案，再点卡片":"到期了，回忆一下";
+  document.getElementById("prog").style.width = total? (idx/total*100)+"%":"100%";
+  if(idx>=queue.length){
+    stage.innerHTML = '<div class="done"><div class="big">🎉</div><h2>'+(total?"这一组刷完了":"这里暂时没有卡片")+'</h2><p>'+
+      (mode==="today"?"今天的 8 张新卡完成。点错的卡会在复习里再出现，<br>明天同一时间来刷 Day "+(viewDay+1)+"。":
+       mode==="due"?"没有到期的复习卡，去刷今日新卡吧。":"")+'</p></div>';
+    return;
+  }
+  const c = CARDS[queue[idx]];
+  if(!flipped){
+    stage.innerHTML = '<div class="card" id="card"><span class="tag">'+c.deck+' · Day '+c.day+'</span>'+
+      '<div class="front">'+frontHtml(c)+'</div>'+
+      (c.sf?'<button class="speak" id="sp">🔊 听发音</button>':'')+
+      '<div class="hint">先在心里说出答案，点卡片翻面</div></div>';
+    document.getElementById("card").onclick=()=>{flipped=true;render();};
+    const sp=document.getElementById("sp");
+    if(sp) sp.onclick=e=>{e.stopPropagation();speak(c.sf);};
+  }else{
+    stage.innerHTML = '<div class="card"><span class="tag">'+c.deck+' · Day '+c.day+'</span>'+
+      '<div class="answer">✓ '+esc(c.a)+'</div>'+
+      '<div class="back">'+esc(c.b)+'</div>'+
+      (c.n?'<div class="note">'+esc(c.n)+'</div>':'')+
+      '<button class="speak" id="sp">🔊 朗读句子</button></div>'+
+      '<div class="grades">'+
+      '<button class="g-bad" data-g="0">忘了<small>今天再来</small></button>'+
+      '<button class="g-mid" data-g="1">模糊<small>明天复习</small></button>'+
+      '<button class="g-good" data-g="2">记得<small>间隔拉长</small></button></div>';
+    document.getElementById("sp").onclick=()=>speak(c.s||c.b);
+    stage.querySelectorAll(".grades button").forEach(b=>b.onclick=()=>grade(c.id,+b.dataset.g));
+  }
+}
+function grade(id,g){
+  const s = state[id] || {iv:0,reps:0};
+  const dayMs=86400000;
+  if(g===0){ s.iv=0; s.due=today0.getTime(); queue.push(id); total++; }
+  else if(g===1){ s.iv=1; s.due=today0.getTime()+dayMs; }
+  else{ s.iv = s.iv? Math.min(30, Math.round(s.iv*2.2)+1) : 3; s.due=today0.getTime()+s.iv*dayMs; }
+  s.reps=(s.reps||0)+1; state[id]=s; save();
+  idx++; flipped=false; render();
+}
+function renderList(){
+  let h="";
+  CARDS.forEach(c=>{
+    h+='<div class="list-item"><div class="q">'+frontHtml(c)+'</div>'+
+       '<div class="a">✓ '+esc(c.a)+' · '+esc(c.b)+'</div>'+
+       (c.n?'<div class="n">'+esc(c.n)+'</div>':'')+'</div>';
+  });
+  document.getElementById("list").innerHTML=h;
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;buildQueue();render();});
+document.getElementById("prevDay").onclick=()=>{if(viewDay>1){viewDay--;buildQueue();render();}};
+document.getElementById("nextDay").onclick=()=>{if(viewDay<Math.ceil(CARDS.length/8)){viewDay++;buildQueue();render();}};
+document.getElementById("reset").onclick=()=>{if(confirm("确定要清掉全部学习进度吗？")){state={};save();buildQueue();render();}};
+if(speechSynthesis.onvoiceschanged!==undefined) speechSynthesis.onvoiceschanged=()=>{};
+buildQueue(); render();
+</script>
+</body>
+</html>

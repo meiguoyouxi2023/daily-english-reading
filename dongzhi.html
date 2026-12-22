@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>冬至祝福卡 · 输入名字生成专属卡片</title>
+<meta name="description" content="输入名字，生成一张专属冬至祝福卡，保存图片发给家人朋友。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(180deg,#2b160f,#160b08);color:#f5efe2;min-height:100vh;padding:22px 16px 44px}
+  .panel{max-width:480px;margin:0 auto}
+  h1{text-align:center;font-size:28px;letter-spacing:3px;margin:6px 0 6px}
+  .sub{text-align:center;color:#e8dcc0;font-size:14px;line-height:1.6;margin-bottom:18px}
+  label{display:block;font-size:14px;margin:14px 0 6px;color:#e8dcc0}
+  input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #6b4a2f;background:rgba(255,255,255,.08);color:#fff;font-size:16px;outline:none}
+  input:focus{border-color:#e8b64c}
+  input::placeholder{color:#b8a88f}
+  .styles{display:flex;gap:10px;margin-top:6px}
+  .styles button{flex:1;padding:11px 0;border-radius:12px;border:2px solid transparent;background:rgba(255,255,255,.08);color:#f5efe2;font-size:15px;cursor:pointer}
+  .styles button.on{border-color:#e8b64c;background:rgba(232,182,76,.16)}
+  .go{width:100%;margin-top:20px;padding:15px;border:none;border-radius:14px;background:#c0392b;color:#fff;font-size:17px;letter-spacing:3px;cursor:pointer}
+  .row{display:flex;gap:10px;margin-top:10px}
+  .row button{flex:1;padding:13px 0;border:none;border-radius:12px;font-size:15px;letter-spacing:1px;cursor:pointer;display:none}
+  .save{background:#e8b64c;color:#3a2a08}
+  .ghost{background:rgba(255,255,255,.12);color:#f5efe2}
+  canvas{width:100%;border-radius:16px;margin-top:20px;display:none;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+  .tip{text-align:center;color:#b8a88f;font-size:12px;line-height:1.7;margin-top:14px}
+  .toast{text-align:center;color:#e8b64c;font-size:13px;min-height:20px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>🥟 冬至祝福卡</h1>
+  <p class="sub">今天冬至，夜最长，情最暖。<br>输入名字，生成一张只属于 TA 的祝福卡</p>
+
+  <label for="to">送给谁</label>
+  <input id="to" placeholder="比如：妈妈 / 小明" maxlength="10" autocomplete="off">
+  <label for="from">你的名字（落款，可不填）</label>
+  <input id="from" placeholder="比如：Frost" maxlength="10" autocomplete="off">
+  <label>选个风格</label>
+  <div class="styles">
+    <button type="button" data-s="0" class="on">🥟 饺子暖红</button>
+    <button type="button" data-s="1">🍡 汤圆月白</button>
+    <button type="button" data-s="2">🌙 冬夜蓝</button>
+  </div>
+  <button class="go" id="go" type="button">生成祝福卡</button>
+  <canvas id="cv" width="1080" height="1440"></canvas>
+  <div class="row">
+    <button class="save" id="save" type="button">保存图片</button>
+    <button class="ghost" id="again" type="button">换一句</button>
+    <button class="ghost" id="copy" type="button">复制祝福语</button>
+  </div>
+  <p class="toast" id="toast"></p>
+  <p class="tip">同一名字生成的祝福固定不变，可以放心分享。<br>如果点保存没反应，长按上面的卡片图片保存也可以。</p>
+</div>
+<script>
+const BLESSINGS=[
+ "冬至大如年。愿你吃一碗热饺子，暖一整年的心。",
+ "夜最长的一天过后，白昼一天比一天长。好日子在后头。",
+ "一阳来复，万象更新。愿你从今天起，事事向暖。",
+ "愿你冬至有饺子，团圆有家人，日子有盼头。",
+ "天寒地冻，愿你有人惦记，有汤有饭，有暖被窝。",
+ "冬至快乐。把寒冷留在门外，把团圆端上桌。",
+ "愿你的冬天不冻耳朵，愿你的心里一直有火。",
+ "吃过冬至饺子，就不怕冻耳朵啦。愿你平安过冬。",
+ "长夜将尽，春归有期。愿你所盼皆如愿。",
+ "愿你像汤圆一样，外表软糯，内心甜甜，团团圆圆。",
+ "冬至安康。愿你三冬暖，春不寒，年年有余。",
+ "这一碗热气腾腾，敬家人，敬朋友，也敬努力的你。"
+];
+const THEMES=[
+ {bg1:"#8a2a1a",bg2:"#3d0f08",gold:"#f2c14e",text:"#fdf3e3",sub:"#f0d9c8",food:"#fff4e0"},
+ {bg1:"#f6ecd4",bg2:"#e6d2a8",gold:"#b3541e",text:"#4a2c14",sub:"#7a5a36",food:"#ffffff"},
+ {bg1:"#1b315c",bg2:"#0a1428",gold:"#cfe0ff",text:"#eef3ff",sub:"#b9cbe8",food:"#fff4e0"}
+];
+let style=0, offset=0, currentText="";
+document.querySelectorAll(".styles button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".styles button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); style=+b.dataset.s; draw(false);
+});
+function hash(s){let h=0;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h}
+function rng(seed){return()=>{seed=(seed*1103515245+12345)>>>0;return seed/4294967296}}
+function wrap(ctx,text,maxW){
+  const lines=[];let line="";
+  for(const c of text){
+    if(ctx.measureText(line+c).width>maxW){lines.push(line);line=c}else line+=c;
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+function draw(scroll){
+  const to=document.getElementById("to").value.trim()||"朋友";
+  const from=document.getElementById("from").value.trim();
+  const t=THEMES[style],cv=document.getElementById("cv"),x=cv.getContext("2d");
+  const seed=hash(to+"|"+from+"|"+style),rand=rng(seed);
+  const blessing=BLESSINGS[(seed+offset)%BLESSINGS.length];
+  currentText="致"+to+"："+blessing+(from?" ——"+from:"");
+  x.textAlign="center";x.textBaseline="middle";
+  const g=x.createLinearGradient(0,0,0,1440);g.addColorStop(0,t.bg1);g.addColorStop(1,t.bg2);
+  x.fillStyle=g;x.fillRect(0,0,1080,1440);
+  // snow
+  x.fillStyle="rgba(255,255,255,.85)";
+  for(let i=0;i<170;i++){x.beginPath();x.arc(rand()*1080,rand()*1440,1.5+rand()*3.5,0,Math.PI*2);x.fill()}
+  // frame
+  x.strokeStyle=t.gold;x.lineWidth=3;x.strokeRect(48,48,984,1344);
+  x.lineWidth=1;x.strokeRect(64,64,952,1312);
+  const cx=540;
+  // steam
+  x.strokeStyle=t.gold;x.lineWidth=7;x.lineCap="round";
+  for(let i=-1;i<=1;i++){
+    x.beginPath();x.moveTo(cx+i*120,315);
+    x.bezierCurveTo(cx+i*120-35,265,cx+i*120+35,230,cx+i*120,180);x.stroke();
+  }
+  // food in the bowl
+  const spots=[[-190,445],[-65,415],[65,415],[190,445],[-125,490],[0,470],[125,490]];
+  for(const [dx,dy] of spots){
+    x.fillStyle=t.food;x.beginPath();
+    if(style===1){x.arc(cx+dx,dy,54,0,Math.PI*2)}
+    else{x.ellipse(cx+dx,dy,82,52,0,0,Math.PI*2)}
+    x.fill();
+    if(style!==1){
+      x.strokeStyle="rgba(180,120,60,.55)";x.lineWidth=4;
+      x.beginPath();x.arc(cx+dx,dy-8,52,Math.PI*1.08,Math.PI*1.92);x.stroke();
+    }
+  }
+  // bowl
+  x.fillStyle=t.gold;
+  x.beginPath();x.arc(cx,485,330,0,Math.PI);x.closePath();x.fill();
+  x.beginPath();x.ellipse(cx,485,330,46,0,0,Math.PI*2);x.fill();
+  x.fillStyle=t.food;x.beginPath();x.ellipse(cx,485,300,36,0,0,Math.PI*2);x.fill();
+  x.fillStyle=t.gold;x.fillRect(cx-130,812,260,26);
+  // text
+  x.fillStyle=t.gold;x.font="34px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("冬 至 · 一 阳 来 复",cx,925);
+  x.fillStyle=t.text;x.font="bold 72px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("致 "+to,cx,1025);
+  x.font="40px 'PingFang SC','Microsoft YaHei',sans-serif";x.fillStyle=t.sub;
+  const lines=wrap(x,blessing,760);
+  lines.forEach((l,i)=>x.fillText(l,cx,1115+i*58));
+  if(from){
+    x.fillStyle=t.gold;x.font="36px 'PingFang SC','Microsoft YaHei',sans-serif";
+    x.fillText("—— "+from,cx,1115+lines.length*58+42);
+  }
+  x.fillStyle=t.sub;x.font="28px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("🥟 2026年12月22日 · 冬至安康 🍡",cx,1348);
+  cv.style.display="block";
+  ["save","again","copy"].forEach(id=>document.getElementById(id).style.display="block");
+  if(scroll)cv.scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.getElementById("go").onclick=()=>{offset=0;draw(true)};
+document.getElementById("again").onclick=()=>{offset++;draw(false)};
+document.getElementById("save").onclick=()=>{
+  const a=document.createElement("a");
+  a.download="冬至祝福卡.png";
+  a.href=document.getElementById("cv").toDataURL("image/png");
+  a.click();
+  document.getElementById("toast").textContent="没保存成功的话，长按卡片图片保存";
+};
+document.getElementById("copy").onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(currentText);
+    document.getElementById("toast").textContent="祝福语已复制";
+  }catch(e){
+    document.getElementById("toast").textContent=currentText;
+  }
+};
+draw(false);
+</script>
+</body>
+</html>

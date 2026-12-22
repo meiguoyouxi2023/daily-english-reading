@@ -21,7 +21,8 @@
   textarea{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #d8c9a8;background:#fffdf6;color:#33302a;font-size:16px;line-height:1.7;outline:none;resize:vertical;font-family:inherit}
   textarea:focus{border-color:#b03a2e}
   textarea::placeholder{color:#b8a888}
-  .music button{font-size:14px;padding:11px 2px}
+  .music{flex-wrap:wrap}
+  .music button{font-size:14px;padding:11px 2px;flex:1 1 30%}
   .styles{display:flex;gap:10px;margin-top:6px}
   .styles button{flex:1;padding:11px 0;border-radius:10px;border:2px solid #d8c9a8;background:#fffdf6;color:#6b5d43;font-size:15px;cursor:pointer}
   .styles button.on{border-color:#b03a2e;color:#b03a2e;background:#fdf3ec}
@@ -58,6 +59,7 @@
     <button type="button" data-m="1">冬日钢琴</button>
     <button type="button" data-m="2">雪夜八音盒</button>
     <button type="button" data-m="3">古风琴音</button>
+    <button type="button" data-m="4">I'm Just Your Type</button>
   </div>
   <button class="go" id="go" type="button">写 这 封 信</button>
   <canvas id="cv" width="1080" height="1440"></canvas>
@@ -108,19 +110,6 @@ function wrap(ctx,text,maxW){
 function handLine(x,text,px,py,rand){
   x.save();x.translate(px,py);x.rotate((rand()-.5)*0.008);
   x.globalAlpha=.92+rand()*.08;x.fillText(text,0,0);x.restore();x.globalAlpha=1;
-}
-function seal(x,px,py,size,chars,color,rand){
-  x.save();x.translate(px,py);x.rotate((rand()-.5)*0.06);
-  x.fillStyle=color;
-  const r=10;x.beginPath();
-  x.moveTo(-size/2+r,-size/2);x.arcTo(size/2,-size/2,size/2,size/2,r);
-  x.arcTo(size/2,size/2,-size/2,size/2,r);x.arcTo(-size/2,size/2,-size/2,-size/2,r);
-  x.arcTo(-size/2,-size/2,size/2,-size/2,r);x.closePath();x.fill();
-  x.fillStyle="#fff8ec";x.textAlign="center";x.textBaseline="middle";
-  x.font=(size*0.36)+"px "+HAND;
-  x.fillText(chars[0],-size*0.22,-size*0.22);x.fillText(chars[1],size*0.22,-size*0.22);
-  x.fillText(chars[2],-size*0.22,size*0.24);x.fillText(chars[3],size*0.22,size*0.24);
-  x.restore();
 }
 function draw(scroll){
   const to=document.getElementById("to").value.trim()||"朋友";
@@ -177,7 +166,6 @@ function draw(scroll){
   handLine(x,from||"惦记你的人",905,1168,rand);
   x.font="36px "+HAND;x.fillStyle=p.sub;
   handLine(x,"二零二六年冬至",905,1246,rand);
-  seal(x,828,1132,104,"冬至安康",p.seal,rand);
   // little bowl doodle
   x.strokeStyle=p.ink;x.lineWidth=4;x.lineCap="round";x.globalAlpha=.75;
   x.beginPath();x.arc(215,1248,78,0,Math.PI);x.stroke();
@@ -223,7 +211,8 @@ const MUSIC=[
  null,
  {type:"triangle",bar:3.2,vol:.16,decay:2.6,chords:[[48,60,64,67,71],[45,57,60,64,67],[41,53,57,60,64],[43,55,59,62,65]]}, // winter piano
  {type:"sine",bar:2.8,vol:.13,decay:1.8,chords:[[60,72,76,79,83],[57,69,72,76,79],[53,65,69,72,76],[55,67,71,74,79]]},     // music box
- {type:"triangle",bar:3.6,vol:.15,decay:3.2,chords:[[50,62,66,69,74],[47,59,62,66,69],[45,57,61,64,69],[50,62,66,69,73]]}      // guqin-ish
+ {type:"triangle",bar:3.6,vol:.15,decay:3.2,chords:[[50,62,66,69,74],[47,59,62,66,69],[45,57,61,64,69],[50,62,66,69,73]]},     // guqin-ish
+ {type:"sine",bar:4.0,vol:.14,decay:3.4,chords:[[45,57,60,64,67],[41,53,57,60,64],[48,60,64,67,71],[43,55,59,62,64]]}          // I'm Just Your Type style: slow R&B
 ];
 let audioCtx=null,musicTimer=null,musicMode=0,barIdx=0;
 function note(midi,when,cfg,volScale){
@@ -251,6 +240,20 @@ function playBar(){
   note(chord[0],t,cfg,.9);
   const arp=[1,2,3,4,3,2];
   arp.forEach((idx,i)=>note(chord[idx],t+step*(i+1)*.66,cfg,.75));
+  if(musicMode===4){ // slow R&B groove: soft bass + brushed hats
+    note(chord[0]-12,t+step*2,cfg,.8);
+    note(chord[0]-5,t+step*3.5,cfg,.5);
+    for(let i=0;i<8;i++)hat(t+step*i*.5+(i%2?step*.06:0));
+  }
+}
+function hat(when){
+  const len=audioCtx.sampleRate*.05,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=audioCtx.createBufferSource();src.buffer=buf;
+  const f=audioCtx.createBiquadFilter();f.type="highpass";f.frequency.value=6000;
+  const g=audioCtx.createGain();g.gain.value=.035;
+  src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start(when);
 }
 function setMusic(mode){
   musicMode=mode;barIdx=0;

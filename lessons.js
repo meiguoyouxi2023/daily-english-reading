@@ -1,6 +1,72 @@
 // 每日英语精读 — 课程数据。最新的一篇放在最前面。Day N 对齐《新概念英语》第二册 Lesson N 的语法重点，短文为原创工作场景。
 window.LESSONS = [
   {
+    id: "2026-12-22",
+    day: 8,
+    title: "The Best Line We Have Ever Built",
+    titleCn: "介绍设备：我们造过的最好的产线",
+    level: "新概念2 Lesson 8 · 形容词最高级（the best ... have ever ...）· 工作场景：介绍设备",
+    sentences: [
+      { en: "This is the fastest line we have ever built.", cn: "这是我们造过的最快的产线。", note: "最高级前面加 the：the fastest（最快的）；have ever built = 曾经造过，ever 用在现在完成时里。" },
+      { en: "It is also the most stable equipment in our workshop.", cn: "它也是我们车间里最稳定的设备。", note: "长形容词 stable 的最高级是 the most stable；equipment 不可数，不加 s。" },
+      { en: "Its cycle time is the shortest among all our projects.", cn: "它的节拍时间是我们所有项目中最短的。", note: "short 的最高级是 the shortest；among = 在……之中（三者或更多）。" },
+      { en: "Our engineers are some of the most experienced people in the company.", cn: "我们的工程师是公司里最有经验的人之一。", note: "some of the most experienced people = 最有经验的人之一；experienced = 有经验的。" },
+      { en: "This press gives us the best quality we have ever seen.", cn: "这台压机给了我们见过的最好的质量。", note: "good 的最高级是不规则的 best（good-better-best）；the best ... we have ever seen 是固定说法。" },
+      { en: "It also uses the least power in the whole workshop.", cn: "它也是整个车间里最省电的。", note: "little 的最高级是 least（最少的）；the least power = 最少的电量；whole = 整个的。" },
+      { en: "The customer said, \"This is the best line I have ever seen.\"", cn: "客户说：“这是我见过的最好的产线。”", note: "the best line I have ever seen = 我见过的最好的产线；介绍设备时可以直接套用这个句型。" },
+      { en: "We are proud of this project, but the next one will be even better.", cn: "我们为这个项目感到自豪，但下一个会更好。", note: "be proud of = 为……自豪，介词用 of；even better = 甚至更好，even 加强比较级。" },
+      { en: "Good equipment and honest service make the strongest partnership.", cn: "好的设备和诚实的服务造就最牢固的合作关系。", note: "strong 的最高级是 the strongest；partnership = 合作关系；honest = 诚实的。" }
+    ],
+    words: [
+      { w: "fastest", cn: "最快的（fast 的最高级）", eg: "the fastest line 最快的产线" },
+      { w: "stable", cn: "稳定的（最高级 most stable）", eg: "the most stable equipment 最稳定的设备" },
+      { w: "among", cn: "在……之中（三者以上）", eg: "the shortest among all our projects 所有项目中最短的" },
+      { w: "experienced", cn: "有经验的", eg: "the most experienced people 最有经验的人" },
+      { w: "best", cn: "最好的（good-better-best）", eg: "the best quality 最好的质量" },
+      { w: "least", cn: "最少的（little 的最高级）", eg: "the least power 最少的电量" },
+      { w: "proud of", cn: "为……自豪", eg: "We are proud of this project. 我们为这个项目自豪。" },
+      { w: "partnership", cn: "合作关系", eg: "the strongest partnership 最牢固的合作关系" }
+    ],
+    quiz: [
+      { q: "This is the ___ line we have ever built.", options: ["fast", "faster", "fastest"], answer: "fastest", why: "the 后面用最高级 fastest；faster 是比较级，用于两者比较。" },
+      { q: "It gives us the ___ quality we have ever seen.", options: ["good", "better", "best"], answer: "best", why: "good 的最高级是不规则的 best，the best ... have ever seen 是固定说法。" },
+      { q: "We are proud ___ this project.", options: ["of", "in", "on"], answer: "of", why: "be proud of 是固定搭配，表示为……自豪，介词用 of。" }
+    ]
+  },
+  {
+    id: "2026-12-21",
+    day: 7,
+    title: "While We Were Testing the Line",
+    titleCn: "设备调试：我们测试产线的时候",
+    level: "新概念2 Lesson 7 · 过去进行时 · 工作场景：设备调试与验收",
+    sentences: [
+      { en: "Yesterday morning, our engineers were testing the bushing press in the workshop.", cn: "昨天上午，我们的工程师正在车间测试衬套压装设备。", note: "过去进行时 = was/were + 动词-ing，表示过去某段时间正在做的事；engineers 是复数，用 were。" },
+      { en: "While we were checking the pressure, the customer arrived at the gate.", cn: "我们正在检查压力的时候，客户到了门口。", note: "while + 过去进行时是长动作，arrived 是一般过去时，是打断它的短动作；arrive at + 小地点。" },
+      { en: "I was showing him the control arm line when he asked about the cycle time.", cn: "我正在给他介绍控制臂产线时，他问起了节拍时间。", note: "was showing 是正在进行的长动作，when 后面的 asked 是短动作；cycle time = 节拍时间。" },
+      { en: "At that time, the robot was moving parts from one fixture to another.", cn: "那时，机器人正在把零件从一个夹具移到另一个夹具。", note: "at that time = 那时，常配过去进行时；from ... to ... = 从……到……。" },
+      { en: "Two workers were watching the screen while the equipment was running.", cn: "设备运行时，两名工人正在看着屏幕。", note: "while 可以连接两个同时进行的过去进行时；equipment 不可数，用 was。" },
+      { en: "Suddenly, a sensor stopped working, so we stopped the line at once.", cn: "突然，一个传感器坏了，所以我们马上停了产线。", note: "suddenly = 突然，后面是短暂发生的动作，用一般过去时 stopped；stop working = 停止工作、坏了。" },
+      { en: "While our engineer was fixing the sensor, I explained the problem to the customer.", cn: "我们的工程师修理传感器的时候，我向客户解释了这个问题。", note: "was fixing 是长动作，explained 是这期间发生的短动作；explain something to somebody = 把某事解释给某人。" },
+      { en: "Ten minutes later, the line was running smoothly again.", cn: "十分钟后，产线又平稳运行了。", note: "was running smoothly = 正在平稳运行；smoothly = 平稳地；again = 又、再次。" },
+      { en: "The customer was smiling while he was watching the finished parts.", cn: "客户看着成品的时候，正在微笑。", note: "was smiling 和 was watching 同时进行，都用过去进行时；finished parts = 成品。" }
+    ],
+    words: [
+      { w: "test", cn: "测试、调试", eg: "were testing the press 正在测试压机" },
+      { w: "pressure", cn: "压力", eg: "check the pressure 检查压力" },
+      { w: "cycle time", cn: "节拍时间", eg: "ask about the cycle time 问节拍时间" },
+      { w: "robot", cn: "机器人", eg: "The robot was moving parts. 机器人正在移动零件。" },
+      { w: "screen", cn: "屏幕", eg: "watch the screen 看着屏幕" },
+      { w: "suddenly", cn: "突然", eg: "Suddenly, a sensor stopped working." },
+      { w: "fix", cn: "修理", eg: "was fixing the sensor 正在修理传感器" },
+      { w: "run smoothly", cn: "运行平稳", eg: "The line was running smoothly. 产线运行平稳。" }
+    ],
+    quiz: [
+      { q: "While we ___ the pressure, the customer arrived.", options: ["were checking", "check", "checks"], answer: "were checking", why: "while 后面是正在进行的长动作，用过去进行时；主语 we 用 were。" },
+      { q: "I was showing him the line when he ___ about the cycle time.", options: ["asks", "asked", "asking"], answer: "asked", why: "when 后面是打断长动作的短动作，用一般过去时 asked。" },
+      { q: "I explained the problem ___ the customer.", options: ["to", "for", "at"], answer: "to", why: "explain something to somebody 是固定搭配，介词用 to。" }
+    ]
+  },
+  {
     id: "2026-12-20",
     day: 6,
     title: "We Caught a Problem in Time",

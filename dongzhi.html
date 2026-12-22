@@ -18,6 +18,10 @@
   input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #d8c9a8;background:#fffdf6;color:#33302a;font-size:16px;outline:none}
   input:focus{border-color:#b03a2e}
   input::placeholder{color:#b8a888}
+  textarea{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #d8c9a8;background:#fffdf6;color:#33302a;font-size:16px;line-height:1.7;outline:none;resize:vertical;font-family:inherit}
+  textarea:focus{border-color:#b03a2e}
+  textarea::placeholder{color:#b8a888}
+  .music button{font-size:14px;padding:11px 2px}
   .styles{display:flex;gap:10px;margin-top:6px}
   .styles button{flex:1;padding:11px 0;border-radius:10px;border:2px solid #d8c9a8;background:#fffdf6;color:#6b5d43;font-size:15px;cursor:pointer}
   .styles button.on{border-color:#b03a2e;color:#b03a2e;background:#fdf3ec}
@@ -40,11 +44,20 @@
   <input id="to" placeholder="比如：妈妈 / 小明" maxlength="10" autocomplete="off">
   <label for="from">你的名字（落款，可不填）</label>
   <input id="from" placeholder="比如：Frost" maxlength="10" autocomplete="off">
+  <label for="custom">信文（自己写，可不填）</label>
+  <textarea id="custom" rows="5" maxlength="300" placeholder="想自己写就写在这里，换行就是分段。留空的话，用现成的冬至信。"></textarea>
   <label>选张信纸</label>
   <div class="styles">
     <button type="button" data-s="0" class="on">宣纸信笺</button>
     <button type="button" data-s="1">暖黄旧信</button>
     <button type="button" data-s="2">雪夜蓝笺</button>
+  </div>
+  <label>背景音乐（打开页面时播放，保存的图片没有声音）</label>
+  <div class="styles music">
+    <button type="button" data-m="0" class="on">无音乐</button>
+    <button type="button" data-m="1">冬日钢琴</button>
+    <button type="button" data-m="2">雪夜八音盒</button>
+    <button type="button" data-m="3">古风琴音</button>
   </div>
   <button class="go" id="go" type="button">写 这 封 信</button>
   <canvas id="cv" width="1080" height="1440"></canvas>
@@ -114,8 +127,20 @@ function draw(scroll){
   const from=document.getElementById("from").value.trim();
   const p=PAPERS[style],cv=document.getElementById("cv"),x=cv.getContext("2d");
   const seed=hash(to+"|"+from+"|"+style),rand=rng(seed);
-  const letter=LETTERS[(seed+offset)%LETTERS.length];
+  const custom=document.getElementById("custom").value.trim();
+  const letter=custom?custom.split(/\n+/).map(s=>s.trim()).filter(Boolean)
+                     :LETTERS[(seed+offset)%LETTERS.length];
   currentText="亲爱的"+to+"：\n"+letter.join("\n")+"\n冬至安好，岁岁团圆。\n"+(from||"惦记你的人")+"\n2026年12月22日 · 冬至";
+  // pick a handwriting size that fits the letter body on the page
+  let bodySize=30,lineH=56,bodyLines=[];
+  for(const size of [46,42,38,34,30]){
+    x.font=size+"px "+HAND;
+    const wrapped=letter.map(para=>wrap(x,"　　"+para,800));
+    const total=wrapped.reduce((n,l)=>n+l.length,0);
+    const lh=Math.round(size*1.87);
+    bodySize=size;lineH=lh;bodyLines=wrapped;
+    if(total*lh+(letter.length-1)*14<=560)break;
+  }
   x.textBaseline="middle";
   // paper
   x.fillStyle=p.bg;x.fillRect(0,0,1080,1440);
@@ -123,9 +148,10 @@ function draw(scroll){
     x.fillStyle=rand()>.5?"rgba(120,90,50,.05)":"rgba(255,255,255,.06)";
     x.fillRect(rand()*1080,rand()*1440,2,2);
   }
-  // ruled lines
+  // ruled lines, aligned to the body line height
   x.strokeStyle=p.faint;x.lineWidth=1.5;
-  for(let y=392;y<=1090;y+=86){x.beginPath();x.moveTo(110,y);x.lineTo(970,y);x.stroke()}
+  let ruledY=478;while(ruledY-lineH>360)ruledY-=lineH;
+  for(let y=ruledY;y<=1090;y+=lineH){x.beginPath();x.moveTo(110,y);x.lineTo(970,y);x.stroke()}
   // border
   x.strokeStyle=p.seal;x.lineWidth=2.5;x.strokeRect(52,52,976,1336);
   x.lineWidth=1;x.strokeRect(66,66,948,1308);
@@ -138,11 +164,10 @@ function draw(scroll){
   x.textAlign="left";x.fillStyle=p.ink;x.font="54px "+HAND;
   handLine(x,"亲爱的"+to+"：",130,352,rand);
   // body
-  x.font="46px "+HAND;
+  x.font=bodySize+"px "+HAND;
   let y=448;
-  for(const para of letter){
-    const lines=wrap(x,"　　"+para,800);
-    for(const l of lines){handLine(x,l,140,y,rand);y+=86}
+  for(const lines of bodyLines){
+    for(const l of lines){handLine(x,l,140,y,rand);y+=lineH}
     y+=14;
   }
   // closing + signature
@@ -167,7 +192,17 @@ function draw(scroll){
   if(scroll)cv.scrollIntoView({behavior:"smooth",block:"center"});
 }
 document.getElementById("go").onclick=()=>{offset=0;draw(true)};
-document.getElementById("again").onclick=()=>{offset++;draw(false)};
+document.getElementById("again").onclick=()=>{
+  if(document.getElementById("custom").value.trim()){
+    document.getElementById("toast").textContent="现在用的是你自己写的信文，清空输入框就能换现成的";
+    return;
+  }
+  offset++;draw(false);
+};
+let customTimer=null;
+document.getElementById("custom").addEventListener("input",()=>{
+  clearTimeout(customTimer);customTimer=setTimeout(()=>draw(false),350);
+});
 document.getElementById("save").onclick=()=>{
   const a=document.createElement("a");
   a.download="冬至手写信.png";
@@ -183,6 +218,58 @@ document.getElementById("copy").onclick=async()=>{
     document.getElementById("toast").textContent="复制失败，长按图片保存吧";
   }
 };
+// ---- background music: gentle generative tones, no audio files needed ----
+const MUSIC=[
+ null,
+ {type:"triangle",bar:3.2,vol:.16,decay:2.6,chords:[[48,60,64,67,71],[45,57,60,64,67],[41,53,57,60,64],[43,55,59,62,65]]}, // winter piano
+ {type:"sine",bar:2.8,vol:.13,decay:1.8,chords:[[60,72,76,79,83],[57,69,72,76,79],[53,65,69,72,76],[55,67,71,74,79]]},     // music box
+ {type:"triangle",bar:3.6,vol:.15,decay:3.2,chords:[[50,62,66,69,74],[47,59,62,66,69],[45,57,61,64,69],[50,62,66,69,73]]}      // guqin-ish
+];
+let audioCtx=null,musicTimer=null,musicMode=0,barIdx=0;
+function note(midi,when,cfg,volScale){
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=cfg.type;o.frequency.value=440*Math.pow(2,(midi-69)/12);
+  const v=cfg.vol*(volScale||1);
+  g.gain.setValueAtTime(0,when);
+  g.gain.linearRampToValueAtTime(v,when+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,when+cfg.decay);
+  o.connect(g);g.connect(audioCtx.destination);
+  o.start(when);o.stop(when+cfg.decay+.1);
+  if(musicMode===2){ // music-box shimmer
+    const o2=audioCtx.createOscillator(),g2=audioCtx.createGain();
+    o2.type="sine";o2.frequency.value=o.frequency.value*3;
+    g2.gain.setValueAtTime(v*.25,when);
+    g2.gain.exponentialRampToValueAtTime(.0001,when+.7);
+    o2.connect(g2);g2.connect(audioCtx.destination);
+    o2.start(when);o2.stop(when+.8);
+  }
+}
+function playBar(){
+  const cfg=MUSIC[musicMode];if(!cfg||!audioCtx)return;
+  const chord=cfg.chords[barIdx%cfg.chords.length];barIdx++;
+  const t=audioCtx.currentTime+.05,step=cfg.bar/4;
+  note(chord[0],t,cfg,.9);
+  const arp=[1,2,3,4,3,2];
+  arp.forEach((idx,i)=>note(chord[idx],t+step*(i+1)*.66,cfg,.75));
+}
+function setMusic(mode){
+  musicMode=mode;barIdx=0;
+  if(musicTimer){clearInterval(musicTimer);musicTimer=null}
+  if(!mode){
+    if(audioCtx)audioCtx.suspend();
+    document.getElementById("toast").textContent="";
+    return;
+  }
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  audioCtx.resume();
+  playBar();
+  musicTimer=setInterval(playBar,MUSIC[mode].bar*1000);
+  document.getElementById("toast").textContent="背景音乐播放中，选「无音乐」可停下";
+}
+document.querySelectorAll(".music button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".music button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");setMusic(+b.dataset.m);
+});
 draw(false);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw(false));
 </script>
